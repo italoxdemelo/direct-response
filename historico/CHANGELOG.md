@@ -7,6 +7,21 @@ Log de tudo o que muda no projeto, **entrada mais recente no topo**. Toda IA lê
 
 <!-- NOVAS ENTRADAS AQUI (logo abaixo desta linha) -->
 
+### H-20261130-italo-01 — Trazer o Bruno (focal point do OpenBot) para o repositório
+
+- **Data/hora:** 2026-11-30 21:05 (America/Bahia UTC-3)
+- **Autor:** italo — Claude
+- **Tipo:** decisão + mudança de arquivo
+- **O que mudou:** Criado `openbot/BRUNO.md` (v2.0): o Bruno é o agente central do time Direct Response no app OpenBot do Italo, extensão do chat de planejamento com o Claude. Coordena 7 agentes do OpenBot que espelham as etapas 01 a 07 do n8n, usa este repositório como memória (regras do `AGENTS.md`) e não substitui o 00 Coordenador do n8n. O arquivo também manda corrigir a v1.0 (agentes de funil genérico criados por engano e repositório local `low-ticket-ecossistema`, que não deve ir para o GitHub).
+- **Por quê:** o Italo pediu um agente central no OpenBot orientado por este chat e disse que o repositório do projeto é `italoxdemelo/direct-response`.
+- **Arquivos tocados:** `openbot/BRUNO.md`, `README.md`, `historico/CHANGELOG.md`, `historico/MAPA-DEPENDENCIAS.md`; fora do repositório: nada alterado no OpenBot nem no n8n
+- **Continua:** H-20261127-italo-13
+- **Depende de:** —
+- **Resolve:** —
+- **Abre:** —
+- **Verificação:** OpenBot olhado no PC do Italo em 30/11 (só leitura): Bruno e 7 agentes da v1.0 existem; os 7 estavam com a primeira mensagem em espera por limite de uso do modelo; o repositório `low-ticket-ecossistema` só existe localmente. Conteúdo do `BRUNO.md` conferido contra `contexto/00-LEIA-PRIMEIRO.md`, `n8n/README.md` e o mapa (P-01 a P-15).
+- **Próximo passo:** Italo envia `openbot/BRUNO.md` ao Bruno no OpenBot; o Bruno recria os 7 agentes (seção 7 do arquivo) e registra a entrada seguinte.
+
 ### H-20261127-italo-13 — Guardar no repositório o relatório de status do fluxo
 
 - **Data/hora:** 2026-11-27 23:45 (America/Bahia UTC-3)
