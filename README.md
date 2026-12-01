@@ -19,6 +19,8 @@ Este repositório é a memória compartilhada do projeto: o contexto de partida,
 .
 ├── AGENTS.md                  regras para qualquer IA (ler/atualizar histórico, regras do projeto, segredos)
 ├── CLAUDE.md                  aponta para AGENTS.md + resumo obrigatório
+├── openbot/
+│   └── BRUNO.md               agente central (focal point) do time no app OpenBot
 ├── plano/
 │   └── PLANO-DE-ACAO.md       especificação técnica do fluxo no n8n + backlog com status
 ├── historico/
