@@ -89,6 +89,8 @@ flowchart TD
   P11 -.-> H19
   H20["H-20261130-italo-02 Time Direct Response recriado no OpenBot"]
   H19 --> H20
+  H21["H-20261130-italo-03 Relatório de 30/11"]
+  H20 --> H21
   HG06 --> P15
   HG05 --> HG06
 
@@ -187,6 +189,7 @@ flowchart TD
 | H-20261127-italo-13 | Relatório de status do fluxo em `relatorios/RELATORIO-2026-11-27.md`. | H-20261127-italo-12 | — | — | — |
 | H-20261130-italo-01 | `openbot/BRUNO.md` v2.0: Bruno como focal point do time Direct Response no OpenBot, espelhando as etapas 01 a 07 do n8n. | H-20261127-italo-13 | — | P-11 | — |
 | H-20261130-italo-02 | Time recriado no OpenBot: Bruno com o prompt v2.0; 7 agentes da v1.0 editados para Radar, Headline Killer, Construtor, Funil, Claquete, Revisor e Tráfego, todos em Claude Opus 5.5. | H-20261130-italo-01 | — | — | — |
+| H-20261130-italo-03 | Relatório de status em `relatorios/RELATORIO-2026-11-30.md`; credencial xAI falha e a xAI exige crédito para gerar chave. | H-20261130-italo-02 | — | — | — |
 
 ### Pendências
 
