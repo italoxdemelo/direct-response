@@ -217,6 +217,6 @@ Ao fechar uma pendência: troque `⏳ aberta` por `✅ resolvida em H-...` e, no
 | E-02 | Conferir que o PageView dispara | Construtor / Revisor | E-01 | Antes de qualquer anúncio. |
 | E-03 | Produto, checkout em €, bumps e upsells na Hotmart | Funil | P-02, P-03, P-07, P-09, P-13 | Preço só com ok do Arthur. |
 | E-04 | Criativos (vídeo e imagem) | Claquete | P-08 | Sem prova social falsa nem claims proibidos. |
-| E-05 | Revisão final, checklist de 7 itens | Revisor | E-02, E-03, E-04 | Só aprova a 100%, com evidência. |
+| E-05 | Revisão final, checklist de 8 itens (desde H-20261127-italo-09) | Revisor | E-02, E-03, E-04 | Só aprova a 100%, com evidência. |
 | E-06 | Subir campanhas | Tráfego | E-05, P-14 | **Sempre pausadas**; conferir pela API. |
 | E-07 | Ativar campanhas | Arthur | E-06 | Só o Arthur ativa. |

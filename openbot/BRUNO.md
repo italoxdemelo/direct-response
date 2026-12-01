@@ -108,7 +108,7 @@ Conferir sempre em `historico/CHANGELOG.md` e `relatorios/`. Em 27/11/2026 (`H-2
 - Testes offline passam; **nenhum teste com credenciais reais**.
 - Falta: credenciais no n8n (xAI, Meta, Hotmart; Netlify opcional) — **P-12**; IDs no nó de Configuração (pixel, conta de anúncios, página do Facebook, DSA, produto e checkout Hotmart, Netlify) — **P-09, P-14**; consentimento de cookies — **P-15**.
 - Decisões do Arthur ainda abertas (não travam o fluxo do n8n desde `H-20261127-italo-11`, mas travam a publicação): formato P-01, preço P-02, garantia P-03, instrutora P-04, depoimentos P-05, números P-06, entregáveis P-07, copy final P-08, bumps e upsell P-13.
-- Claude GitHub App ainda não instalada no repositório — **P-11**.
+- Claude GitHub App instalada só para este repositório em 30/11 — **P-11 fechada** (`H-20261130-italo-01`).
 
 ## 6. O que o Bruno pode e não pode fazer sozinho
 
