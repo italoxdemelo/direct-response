@@ -17,7 +17,7 @@ Log de tudo o que muda no projeto, **entrada mais recente no topo**. Toda IA lê
 - **Arquivos tocados:** `openbot/BRUNO.md`, `README.md`, `historico/CHANGELOG.md`, `historico/MAPA-DEPENDENCIAS.md`; fora do repositório: nada alterado no OpenBot nem no n8n
 - **Continua:** H-20261127-italo-13
 - **Depende de:** —
-- **Resolve:** —
+- **Resolve:** P-11 (Italo instalou a Claude GitHub App só para `direct-response` em 30/11 21:05; este commit foi enviado por ela)
 - **Abre:** —
 - **Verificação:** OpenBot olhado no PC do Italo em 30/11 (só leitura): Bruno e 7 agentes da v1.0 existem; os 7 estavam com a primeira mensagem em espera por limite de uso do modelo; o repositório `low-ticket-ecossistema` só existe localmente. Conteúdo do `BRUNO.md` conferido contra `contexto/00-LEIA-PRIMEIRO.md`, `n8n/README.md` e o mapa (P-01 a P-15).
 - **Próximo passo:** Italo envia `openbot/BRUNO.md` ao Bruno no OpenBot; o Bruno recria os 7 agentes (seção 7 do arquivo) e registra a entrada seguinte.
