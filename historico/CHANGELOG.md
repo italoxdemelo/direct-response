@@ -7,6 +7,21 @@ Log de tudo o que muda no projeto, **entrada mais recente no topo**. Toda IA lê
 
 <!-- NOVAS ENTRADAS AQUI (logo abaixo desta linha) -->
 
+### H-20261130-italo-03 — Guardar o relatório de status de 30/11
+
+- **Data/hora:** 2026-11-30 21:25 (America/Bahia UTC-3)
+- **Autor:** italo — Claude
+- **Tipo:** mudança de arquivo + tentativa falha
+- **O que mudou:** Criado `relatorios/RELATORIO-2026-11-30.md`: o que foi feito, o que falta (tabela com dono e pendência) e ordem para rodar nesta semana. Registra também que a credencial `DR · xAI Grok` falha no teste de conexão do n8n e que o time novo da xAI (login Google do Italo) só gera chave depois de comprar crédito, que ainda não foi comprado.
+- **Por quê:** o Italo pediu no chat do projeto o relatório do que foi feito, o que falta e como seguir.
+- **Arquivos tocados:** `relatorios/RELATORIO-2026-11-30.md`, `historico/CHANGELOG.md`, `historico/MAPA-DEPENDENCIAS.md`; fora do repositório: time criado em console.x.ai (sem chave, sem crédito)
+- **Continua:** H-20261130-italo-02
+- **Depende de:** —
+- **Resolve:** —
+- **Abre:** —
+- **Verificação:** teste de conexão da credencial no n8n (`localhost:5678`) mostrou "Couldn't connect with these settings"; a tela da xAI pediu "Add credits to create your API key". Sem segredo no relatório.
+- **Próximo passo:** Italo compra o crédito da xAI e cola a chave em `DR · xAI Grok` (P-12); Italo manda ao Arthur os itens 2, 4, 5 e 8 do relatório.
+
 ### H-20261130-italo-02 — Recriar no OpenBot o time Direct Response (Bruno v2.0 + 7 agentes)
 
 - **Data/hora:** 2026-11-30 21:10 (America/Bahia UTC-3)
