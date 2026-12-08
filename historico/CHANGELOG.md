@@ -7,6 +7,21 @@ Log de tudo o que muda no projeto, **entrada mais recente no topo**. Toda IA lê
 
 <!-- NOVAS ENTRADAS AQUI (logo abaixo desta linha) -->
 
+### H-20261208-italo-01 — Levar o fluxo só para os agentes do OpenBot, com um dono por etapa
+
+- **Data/hora:** 2026-12-08 16:35 (America/Bahia UTC-3)
+- **Autor:** italo — Claude
+- **Tipo:** decisão + mudança de arquivo
+- **O que mudou:** **Decisões do Italo** no chat do projeto em 08/12 (15:20 a 16:23): (1) o fluxo passa a rodar **só nos agentes do OpenBot**, numa **conta compartilhada pelo Italo e pelo Arthur**, que validam as decisões pelo app; **n8n, GROK BOT e Muse saem** (`n8n/` fica como referência); (2) **donos das etapas**: Arthur = Radar, Funil e Tráfego; Italo = Headline Killer, Construtor e Claquete; Revisor sem dono, só passa com 100%; (3) **copy final aprovada pelo Italo** (antes, Arthur). Proposta desta entrada, a confirmar no uso: aprovações assinadas (`ok Arthur ...` / `ok Italo ...`) porque a conta é a mesma; Tráfego monta tudo PAUSADO, lê os números e propõe pausar/escalar e regras automáticas da Meta, mas ativar e aumentar gasto é só do Arthur. `openbot/BRUNO.md` vai para a v3.0; `AGENTS.md` e `README.md` atualizados. Tentativa descartada no mesmo dia: Muse (Meta Model API) + n8n + WhatsApp, PR #11 fechado sem merge (o Italo preferiu não pagar a API da Meta nem manter o n8n).
+- **Por quê:** o Italo pediu no chat do projeto para reorganizar o projeto dividindo as etapas com o Arthur e usando só os agentes do OpenBot ("vamos seguir assim", 08/12 16:23).
+- **Arquivos tocados:** `openbot/BRUNO.md`, `AGENTS.md`, `README.md`, `historico/CHANGELOG.md`, `historico/MAPA-DEPENDENCIAS.md`; fora do repositório: PR #11 fechado; nada alterado no OpenBot, no n8n, na Meta ou na Hotmart.
+- **Continua:** H-20261130-italo-02
+- **Depende de:** —
+- **Resolve:** P-12 (substituída por P-16: o n8n não roda mais)
+- **Abre:** P-16 (`.env` com Meta, Hotmart e Netlify para os agentes), P-17 (Arthur na conta compartilhada do OpenBot)
+- **Verificação:** conteúdo do `BRUNO.md` v3.0 conferido contra `AGENTS.md`, o mapa (P-01 a P-17) e as mensagens do Italo. Não verificado: como o OpenBot executa chamadas de API e lê o `.env` (depende do app); o Arthur ainda não confirmou a divisão nem a regra da copy no repositório.
+- **Próximo passo:** Italo revisa o PR; depois cola no OpenBot o prompt da seção 3 (Bruno) e da seção 4 (agentes) do `BRUNO.md` v3.0, cria o `.env` (P-16) e chama o Arthur para a conta (P-17).
+
 ### H-20261130-italo-02 — Recriar no OpenBot o time Direct Response (Bruno v2.0 + 7 agentes)
 
 - **Data/hora:** 2026-11-30 21:10 (America/Bahia UTC-3)

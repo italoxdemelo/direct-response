@@ -10,7 +10,8 @@ Este repositório é a memória compartilhada do projeto: o contexto de partida,
 |---|---|
 | Uma IA (Claude, Codex etc.) | `AGENTS.md` (ou `CLAUDE.md`). Ele manda ler o histórico antes de qualquer ação. |
 | Uma pessoa entrando agora | `contexto/00-LEIA-PRIMEIRO.md` e depois `historico/CHANGELOG.md`. |
-| Uma IA ou pessoa que vai construir ou mexer no fluxo do n8n | `plano/PLANO-DE-ACAO.md` (arquitetura de cada etapa e o que falta). |
+| Quem vai operar o time (Italo, Arthur, Bruno e os agentes do OpenBot) | `openbot/BRUNO.md` (donos das etapas, aprovações assinadas, limites do Tráfego). Desde 08/12/2026 o fluxo roda só no OpenBot. |
+| Quem quer ver como cada etapa foi especificada | `plano/PLANO-DE-ACAO.md` e `n8n/` (o n8n não roda mais; fica como referência). |
 | Alguém querendo saber o que está travado | `historico/MAPA-DEPENDENCIAS.md`, nas tabelas de pendências (`P-xx`) e de etapas futuras (`E-xx`). |
 
 ## Estrutura

@@ -32,8 +32,10 @@ Não precisam de entrada: leitura, perguntas, correção de erro de digitação 
 - **Sem prova social falsa** e **sem preço riscado** de um valor que nunca foi praticado (Diretiva Omnibus na UE).
 - **Regras de saúde da Meta**: sem promessa de resultado físico ou de cura, sem antes/depois, sem afirmar atributos pessoais de saúde ("sedentária?", "tem dor?").
 - **Conferir o PageView do pixel antes de qualquer anúncio.**
-- **Campanhas sobem sempre PAUSADAS.** Quem ativa é o Arthur. Nunca ative nada.
-- **Preço, formato, garantia e copy final só com o ok do Arthur.** Registre o ok no histórico, com data e por onde veio.
+- **Campanhas sobem sempre PAUSADAS.** Quem ativa é o Arthur. Nunca ative nada e nunca aumente orçamento.
+- **Preço, formato e garantia só com o ok do Arthur; copy final só com o ok do Italo** (decisão do Italo em 08/12/2026, `H-20261208-italo-01`). Registre o ok no histórico, com data, quem assinou e por onde veio.
+- **Dono de cada etapa:** Arthur fica com Radar, Funil e Tráfego; Italo com Headline Killer, Construtor e Claquete; o Revisor não tem dono e só passa com 100%.
+- **Onde o fluxo roda:** só nos agentes do **OpenBot**, numa conta compartilhada pelo Italo e pelo Arthur (detalhes em `openbot/BRUNO.md`). Como a conta é a mesma, toda aprovação no app é assinada (`ok Arthur ...` / `ok Italo ...`). O n8n (`n8n/`) não roda mais e fica como referência.
 
 ## 4. Segredos e dados pessoais
 
@@ -48,7 +50,9 @@ Não precisam de entrada: leitura, perguntas, correção de erro de digitação 
 | `contexto/` | Pacote de contexto original (25/11/2026). Instantâneo do ponto de partida. | **Não.** Fica como registro. Mudanças de estado vão para o histórico. |
 | `historico/CHANGELOG.md` | Log de decisões e mudanças, entrada mais recente no topo. | Só acrescentar. Não apague nem reescreva entradas antigas; para corrigir, crie entrada nova que a "corrige". |
 | `historico/MAPA-DEPENDENCIAS.md` | Grafo de como as ações e pendências se ligam. | Sim, a cada entrada. |
-| `plano/PLANO-DE-ACAO.md` | Especificação técnica do fluxo no n8n (como cada etapa é construída) e backlog com status e quem fez. | Sim. Ler antes de mexer no n8n; ao concluir uma tarefa D/T/V, marque status, "Feito por", data e a entrada `H-...`. |
+| `openbot/BRUNO.md` | Como o time roda no OpenBot: Bruno, os 7 agentes, donos, aprovações assinadas e limites do Tráfego. | Só com entrada no histórico e `ok Italo`. |
+| `plano/PLANO-DE-ACAO.md` | Especificação técnica de cada etapa (escrita para o n8n; vale como referência para os agentes) e backlog com status e quem fez. | Sim. Ao concluir uma tarefa D/T/V, marque status, "Feito por", data e a entrada `H-...`. |
+| `n8n/` | Fluxo do n8n até 30/11/2026. Não roda mais desde `H-20261208-italo-01`; prompts, travas e chamadas de API servem de referência aos agentes. | Só com entrada no histórico. |
 | `historico/MODELO-ENTRADA.md` | Modelo da entrada. | Só com entrada no histórico explicando a mudança. |
 | `AGENTS.md` / `CLAUDE.md` | Estas regras. | Só com entrada no histórico. |
 

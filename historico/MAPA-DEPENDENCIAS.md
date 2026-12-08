@@ -89,6 +89,11 @@ flowchart TD
   P11 -.-> H19
   H20["H-20261130-italo-02 Time Direct Response recriado no OpenBot"]
   H19 --> H20
+  H21["H-20261208-italo-01 Fluxo só no OpenBot, conta compartilhada, donos das etapas"]
+  H20 --> H21
+  H21 --> P12
+  H21 --> P16
+  H21 --> P17
   HG06 --> P15
   HG05 --> HG06
 
@@ -100,14 +105,16 @@ flowchart TD
   P05{{"P-05 Depoimentos reais"}}
   P06{{"P-06 Números de autoridade da instrutora"}}
   P07{{"P-07 Entregáveis reais confirmados"}}
-  P08{{"P-08 Aprovação da copy final pelo Arthur"}}
+  P08{{"P-08 Aprovação da copy final (Italo desde H-20261208-italo-01)"}}
   P09{{"P-09 Acessos Hotmart / Meta Ads / pixel"}}
   P10{{"P-10 Convidar ArthurSantosss no GitHub ✅"}}
   P11{{"P-11 Claude GitHub App no repositório ✅"}}
-  P12{{"P-12 Preencher credenciais DR no n8n"}}
+  P12{{"P-12 Credenciais DR no n8n ✅ (substituída por P-16)"}}
   P13{{"P-13 Bumps e upsell: conteúdo e preços"}}
   P14{{"P-14 Página, moeda da conta e pagador/beneficiário DSA"}}
   P15{{"P-15 Consentimento de cookies e pixel (UE)"}}
+  P16{{"P-16 .env com Meta, Hotmart e Netlify para os agentes do OpenBot"}}
+  P17{{"P-17 Arthur na conta compartilhada do OpenBot"}}
   H02 --> P10
   H04 --> P10
   H04 --> P11
@@ -187,6 +194,7 @@ flowchart TD
 | H-20261127-italo-13 | Relatório de status do fluxo em `relatorios/RELATORIO-2026-11-27.md`. | H-20261127-italo-12 | — | — | — |
 | H-20261130-italo-01 | `openbot/BRUNO.md` v2.0: Bruno como focal point do time Direct Response no OpenBot, espelhando as etapas 01 a 07 do n8n. | H-20261127-italo-13 | — | P-11 | — |
 | H-20261130-italo-02 | Time recriado no OpenBot: Bruno com o prompt v2.0; 7 agentes da v1.0 editados para Radar, Headline Killer, Construtor, Funil, Claquete, Revisor e Tráfego, todos em Claude Opus 5.5. | H-20261130-italo-01 | — | — | — |
+| H-20261208-italo-01 | Fluxo passa a rodar só nos agentes do OpenBot (conta compartilhada Italo + Arthur, aprovações assinadas); n8n, GROK BOT e Muse saem; donos das etapas; copy final com o Italo; `BRUNO.md` v3.0 com limites do Tráfego. | H-20261130-italo-02 | — | P-12 (substituída) | P-16, P-17 |
 
 ### Pendências
 
@@ -201,14 +209,16 @@ flowchart TD
 | P-05 | Depoimentos reais e autorizados para `[ESPAÇO PARA PROVA REAL]`. | ⏳ aberta | Arthur | P-08 | §5.5 |
 | P-06 | Confirmar ou retirar "7 anos" e "20 mil mulheres 50+" (`[PROVA REAL A CONFIRMAR]`). | ⏳ aberta | Arthur | P-08 | §5.6 |
 | P-07 | Entregáveis reais: gravações 12 meses, grupo WhatsApp, guia de compras. | ⏳ aberta | Arthur | P-08, E-03 | §5.7 |
-| P-08 | Aprovação da copy final (depende de P-01 a P-07 preenchidas). | ⏳ aberta | Arthur | E-01, E-04 | §3 item 11; regra do Construtor |
+| P-08 | Aprovação da copy final (depende de P-01 a P-07 preenchidas). Desde H-20261208-italo-01 quem aprova é o Italo (`ok Italo`). | ⏳ aberta | Italo | E-01, E-04 | §3 item 11; regra do Construtor |
 | P-09 | Acessos à Hotmart, Meta Ads e pixel (ainda não pedidos nem configurados). | ⏳ aberta | Arthur / amigo | E-01, E-03 | §2 regras transversais |
 | P-10 | Convidar `ArthurSantosss` como colaborador do repositório (a API bloqueou). | ✅ resolvida em H-20261126-italo-01 | italoxdemelo (dono) | — | H-20261125-italo-02 |
 | P-11 | Instalar a Claude GitHub App em `italoxdemelo` com acesso a `direct-response`, para o Claude registrar sem usar o navegador. | ✅ resolvida em H-20261130-italo-01 | Italo | — | H-20261126-italo-01 |
-| P-12 | Preencher no n8n as credenciais `DR · xAI Grok`, `DR · Meta (token de sistema)` e `DR · Hotmart` (valores nunca no Git). | ⏳ aberta | Italo / Arthur | workflows do n8n (E-01 a E-06 automatizados) | H-20261125-italo-03 |
+| P-12 | Preencher no n8n as credenciais `DR · xAI Grok`, `DR · Meta (token de sistema)` e `DR · Hotmart` (valores nunca no Git). | ✅ substituída em H-20261208-italo-01 (o n8n não roda mais; credenciais vão no `.env` dos agentes, P-16) | Italo / Arthur | workflows do n8n (E-01 a E-06 automatizados) | H-20261125-italo-03 |
 | P-13 | Conteúdo e preço em euro de 2 a 3 order bumps e 1 upsell (contexto: o Arthur pediu "front, bumps e upsell" na conversa; os valores não vieram). | ⏳ aberta | Arthur | E-03 | `plano/rascunhos/perguntas-arthur.md` (H-20261127-grok-01) |
 | P-14 | Página do Facebook (e conta do Instagram) que assina os anúncios, moeda da conta de anúncios e pagador e beneficiário (DSA, anúncios na UE). Hipótese para confirmar: a Marketing API exige `page_id` no criativo e `daily_budget` na moeda da conta; conjuntos que miram a UE pedem `dsa_payor` e `dsa_beneficiary`. | ⏳ aberta | Arthur / Italo | E-06 | `plano/rascunhos/perguntas-arthur.md` (H-20261127-grok-01) |
 | P-15 | Consentimento de cookies para o pixel na página (UE): banner próprio ou ferramenta, e como o Revisor prova o PageView. A documentação do pixel da Meta traz o modo de consentimento; se o consentimento é obrigatório para este caso é **não verificado** (decisão do Arthur e de um jurista). | ⏳ aberta | Arthur / Italo | E-01, E-02 | `plano/rascunhos/prompts-revisados.md` (H-20261127-grok-06) |
+| P-16 | Criar o `.env` fora do repositório, no PC do OpenBot, com token de sistema da Meta, conta de anúncios, pixel, página, Hotmart (client id/secret) e Netlify. Valores colados pelo Italo ou pelo Arthur, nunca por agente. | ⏳ aberta | Italo / Arthur | todas as etapas com API | H-20261208-italo-01 |
+| P-17 | Arthur entrar na conta compartilhada do OpenBot e combinar a assinatura das aprovações (`ok Arthur` / `ok Italo`). | ⏳ aberta | Arthur / Italo | aprovações do Arthur (etapas 1, 4 e 7) | H-20261208-italo-01 |
 
 Ao fechar uma pendência: troque `⏳ aberta` por `✅ resolvida em H-...` e, no grafo, adicione a seta `Hxx --> Pxx`.
 
