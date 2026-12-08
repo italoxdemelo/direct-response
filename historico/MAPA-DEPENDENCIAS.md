@@ -89,6 +89,11 @@ flowchart TD
   P11 -.-> H19
   H20["H-20261130-italo-02 Time Direct Response recriado no OpenBot"]
   H19 --> H20
+  H21["H-20261208-italo-01 Fluxo só no OpenBot, conta compartilhada, donos das etapas"]
+  H20 --> H21
+  H21 --> P12
+  H21 --> P16
+  H21 --> P17
   HG06 --> P15
   HG05 --> HG06
 
@@ -100,14 +105,16 @@ flowchart TD
   P05{{"P-05 Depoimentos reais"}}
   P06{{"P-06 Números de autoridade da instrutora"}}
   P07{{"P-07 Entregáveis reais confirmados"}}
-  P08{{"P-08 Aprovação da copy final pelo Arthur"}}
+  P08{{"P-08 Aprovação da copy final (Italo desde H-20261208-italo-01)"}}
   P09{{"P-09 Acessos Hotmart / Meta Ads / pixel"}}
   P10{{"P-10 Convidar ArthurSantosss no GitHub ✅"}}
   P11{{"P-11 Claude GitHub App no repositório ✅"}}
-  P12{{"P-12 Preencher credenciais DR no n8n"}}
+  P12{{"P-12 Credenciais DR no n8n ✅ (substituída por P-16)"}}
   P13{{"P-13 Bumps e upsell: conteúdo e preços"}}
   P14{{"P-14 Página, moeda da conta e pagador/beneficiário DSA"}}
   P15{{"P-15 Consentimento de cookies e pixel (UE)"}}
+  P16{{"P-16 .env com Meta, Hotmart e Netlify para os agentes do OpenBot"}}
+  P17{{"P-17 Arthur na conta compartilhada do OpenBot"}}
   H02 --> P10
   H04 --> P10
   H04 --> P11
