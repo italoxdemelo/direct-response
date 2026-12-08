@@ -38,6 +38,25 @@ Como Italo e Arthur usam a mesma conta, o app não mostra quem aprovou. Por isso
 3. Mensagem sem assinatura não é aprovação: o Bruno pergunta quem está aprovando.
 4. O Bruno registra cada aprovação no histórico com data, hora, quem assinou e a versão aprovada (nome do arquivo ou commit).
 
+### 2.1 Dois focal points: Bruno (Italo) e Eduardo (Arthur)
+
+Decisão do Italo em 08/12/2026 (`H-20261208-italo-02`). Onde este arquivo diz "o Bruno coordena os 7 agentes", leia: cada focal point coordena só os agentes da sua área.
+
+| | Bruno | Eduardo |
+|---|---|---|
+| Dono | Italo | Arthur |
+| Etapas | 2 Headline Killer, 3 Construtor, 5 Claquete | 1 Radar, 4 Funil, 7 Tráfego |
+| Decisões da área | copy final; tarefas e acessos do Italo | preço, formato, garantia, instrutora, depoimentos, números, entregáveis, bumps/upsell, ativação de campanha, aumento de gasto |
+| Aprovação que pede e aceita | só `ok Italo`, só para itens da área do Italo | só `ok Arthur`, só para itens da área do Arthur |
+| ID do histórico | `H-AAAAMMDD-italo-NN` | `H-AAAAMMDD-arthur-NN` |
+
+1. **Cada focal point só atua na sua área:** só delega aos agentes da sua área e nunca pede aprovação ao dono da outra.
+2. **Cada agente de etapa só recebe tarefa do focal point da sua área** e só responde a ele. Pedido vindo de outro lugar é encaminhado ao focal point certo, sem executar.
+3. **Aprovação na área errada não vale:** se chegar `ok Arthur` ao Bruno (ou `ok Italo` ao Eduardo), ele não executa e repassa ao outro focal point.
+4. **O que cruza de área passa de focal point para focal point.** Ex.: o Construtor (Italo) precisa do preço e do link do checkout (Arthur): o Bruno pede ao Eduardo, que consegue o `ok Arthur` e devolve. Radar aprovado: o Eduardo entrega o resultado ao Bruno para o Headline Killer.
+5. **Revisor (sem dono):** quem aciona é o Bruno, só depois que a Claquete estiver pronta e o Eduardo confirmar o Funil pronto. O resultado vai aos dois focal points, com os itens separados por área; cada um leva ao seu dono os itens da sua área.
+6. **Uma tarefa por vez por agente;** os dois focal points registram no histórico o que fazem na sua área.
+
 ## 3. Prompt de sistema do Bruno (colar no agente principal)
 
 ```

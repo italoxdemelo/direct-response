@@ -35,6 +35,7 @@ Não precisam de entrada: leitura, perguntas, correção de erro de digitação 
 - **Campanhas sobem sempre PAUSADAS.** Quem ativa é o Arthur. Nunca ative nada e nunca aumente orçamento.
 - **Preço, formato e garantia só com o ok do Arthur; copy final só com o ok do Italo** (decisão do Italo em 08/12/2026, `H-20261208-italo-01`). Registre o ok no histórico, com data, quem assinou e por onde veio.
 - **Dono de cada etapa:** Arthur fica com Radar, Funil e Tráfego; Italo com Headline Killer, Construtor e Claquete; o Revisor não tem dono e só passa com 100%.
+- **Dois focal points no OpenBot, cada um na sua área** (decisão do Italo em 08/12/2026, `H-20261208-italo-02`): o **Bruno** é do Italo e o **Eduardo** é do Arthur. Cada um só delega aos agentes da sua área e só pede e aceita aprovação do seu dono. O que cruza de área passa de um focal point para o outro (regras em `openbot/BRUNO.md`, seção 2.1).
 - **Onde o fluxo roda:** só nos agentes do **OpenBot**, numa conta compartilhada pelo Italo e pelo Arthur (detalhes em `openbot/BRUNO.md`). Como a conta é a mesma, toda aprovação no app é assinada (`ok Arthur ...` / `ok Italo ...`). O n8n (`n8n/`) não roda mais e fica como referência.
 
 ## 4. Segredos e dados pessoais

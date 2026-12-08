@@ -7,6 +7,21 @@ Log de tudo o que muda no projeto, **entrada mais recente no topo**. Toda IA lê
 
 <!-- NOVAS ENTRADAS AQUI (logo abaixo desta linha) -->
 
+### H-20261208-italo-02 — Dois focal points no OpenBot: Bruno (Italo) e Eduardo (Arthur), cada um só na sua área
+
+- **Data/hora:** 2026-12-08 16:45 (America/Bahia UTC-3)
+- **Autor:** italo — Bruno (OpenBot, Claude Opus 5.5)
+- **Tipo:** decisão + mudança de arquivo + ação externa
+- **O que mudou:** **Decisões do Italo** no chat do Bruno em 08/12: (1) criar um segundo focal point, o **Eduardo**, para o Arthur; o Bruno fica do Italo; (2) usando os donos das etapas da `H-20261208-italo-01`, o **Bruno** fica com a área do Italo (Headline Killer, Construtor, Claquete, copy final) e o **Eduardo** com a do Arthur (Radar, Funil, Tráfego, preço, formato, garantia, ativação e gasto); (3) cada agente só atua na sua área e só recebe e pede aprovação da sua área. Escolhas do Bruno para o que a decisão não cobria: o que cruza de área passa de focal point para focal point; o Revisor (sem dono) é acionado pelo Bruno quando Claquete e Funil estão prontos, e o resultado vai aos dois. No repositório: nova seção 2.1 no `openbot/BRUNO.md` e uma regra no `AGENTS.md`. No OpenBot: agente Eduardo criado (Claude Opus 5.5); perfis do Bruno, do Eduardo e dos 7 agentes reescritos com a v3.0 e com o focal point de cada um; `AGENTS.md` do workspace do Bruno, do Radar e do Funil reescritos (sem apagar os agentes).
+- **Por quê:** o Italo pediu um focal point para o Arthur ("o Bruno fica meu e crie um chamado Eduardo para o Arthur") e depois: "defina o Bruno para os deveres do Ítalo e o Eduardo para o Arthur, e cada agente só pode atuar na sua área e só recebe e solicita aprovação da sua área".
+- **Arquivos tocados:** `openbot/BRUNO.md`, `AGENTS.md`, `historico/CHANGELOG.md`, `historico/MAPA-DEPENDENCIAS.md`; fora do repositório: OpenBot (agente Eduardo criado; perfil do Bruno, do Eduardo e dos 7 agentes; `AGENTS.md` dos workspaces do Bruno, do Radar e do Funil)
+- **Continua:** H-20261208-italo-01
+- **Depende de:** H-20261208-italo-01 (v3.0, ainda em PR, não mergeada)
+- **Resolve:** —
+- **Abre:** —
+- **Verificação:** cada perfil conferido na resposta do OpenBot depois da mudança (9 agentes com a área e o focal point certos). Não verificado: se os agentes respeitam a regra na prática (nenhuma tarefa foi delegada depois da mudança); o Arthur ainda não confirmou a divisão (P-17). Nenhuma campanha, credencial ou página tocada; nada foi ativado.
+- **Próximo passo:** Italo aceita o PR da v3.0 e deste branch; o Arthur entra na conta (P-17) e passa ao Eduardo o pedido do Radar.
+
 ### H-20261208-italo-01 — Levar o fluxo só para os agentes do OpenBot, com um dono por etapa
 
 - **Data/hora:** 2026-12-08 16:35 (America/Bahia UTC-3)

@@ -94,6 +94,8 @@ flowchart TD
   H21 --> P12
   H21 --> P16
   H21 --> P17
+  H22["H-20261208-italo-02 Dois focal points: Bruno (Italo) e Eduardo (Arthur)"]
+  H21 --> H22
   HG06 --> P15
   HG05 --> HG06
 
@@ -195,6 +197,7 @@ flowchart TD
 | H-20261130-italo-01 | `openbot/BRUNO.md` v2.0: Bruno como focal point do time Direct Response no OpenBot, espelhando as etapas 01 a 07 do n8n. | H-20261127-italo-13 | — | P-11 | — |
 | H-20261130-italo-02 | Time recriado no OpenBot: Bruno com o prompt v2.0; 7 agentes da v1.0 editados para Radar, Headline Killer, Construtor, Funil, Claquete, Revisor e Tráfego, todos em Claude Opus 5.5. | H-20261130-italo-01 | — | — | — |
 | H-20261208-italo-01 | Fluxo passa a rodar só nos agentes do OpenBot (conta compartilhada Italo + Arthur, aprovações assinadas); n8n, GROK BOT e Muse saem; donos das etapas; copy final com o Italo; `BRUNO.md` v3.0 com limites do Tráfego. | H-20261130-italo-02 | — | P-12 (substituída) | P-16, P-17 |
+| H-20261208-italo-02 | Dois focal points no OpenBot, cada um só na sua área: Bruno (Italo: Headline Killer, Construtor, Claquete, copy) e Eduardo (Arthur: Radar, Funil, Tráfego, preço, formato, garantia, ativação, gasto); agentes só recebem tarefa e aprovação da sua área. | H-20261208-italo-01 | H-20261208-italo-01 | — | — |
 
 ### Pendências
 
