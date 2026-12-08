@@ -2,7 +2,7 @@
   "name": "Direct Response · 04 Funil (Hotmart)",
   "nodes": [
     {
-      "id": "3a90316a-fedf-4ea1-83dc-c6c0962b142a",
+      "id": "5ca6dd4f-4c31-4b7d-9a0b-9e1019f75648",
       "name": "Entrada",
       "type": "n8n-nodes-base.executeWorkflowTrigger",
       "typeVersion": 1.1,
@@ -15,7 +15,7 @@
       }
     },
     {
-      "id": "07b7c60b-f27d-4fe1-8c62-c3d665feb0a5",
+      "id": "578a6eb0-d8f0-4cb9-9b38-eaf242d02b4a",
       "name": "Pré-requisitos",
       "type": "n8n-nodes-base.code",
       "typeVersion": 2,
@@ -28,7 +28,7 @@
       }
     },
     {
-      "id": "35eb160c-d8ce-4ce5-9899-90d57d07c7ff",
+      "id": "0a5baf71-b680-4614-abc8-730fbd3270ec",
       "name": "Pode rodar?",
       "type": "n8n-nodes-base.if",
       "typeVersion": 2.2,
@@ -46,7 +46,7 @@
           },
           "conditions": [
             {
-              "id": "2f7fde71-4838-4b64-9f45-b59deca97979",
+              "id": "77d25029-adaf-4d08-9e0a-c9f6c1ad1ef3",
               "leftValue": "={{ $json.ok }}",
               "rightValue": "",
               "operator": {
@@ -63,7 +63,7 @@
       }
     },
     {
-      "id": "e9e58bd1-5ef0-439b-8c08-05bd961b315f",
+      "id": "78f45e26-f293-4f5e-94e9-12cfdae27537",
       "name": "Bloqueado / pulada",
       "type": "n8n-nodes-base.code",
       "typeVersion": 2,
@@ -76,7 +76,7 @@
       }
     },
     {
-      "id": "a68e86d3-eaed-4297-9271-e22f4b015754",
+      "id": "3250a615-a6f2-4e37-9d48-f8a50e6ae6a3",
       "name": "Sobre este agente",
       "type": "n8n-nodes-base.stickyNote",
       "typeVersion": 1,
@@ -85,14 +85,14 @@
         -40
       ],
       "parameters": {
-        "content": "## Funil (Hotmart)\nCria o produto, o checkout na moeda local, os bumps e os upsells na Hotmart, e coloca o link do checkout nos botões da página.\n\n**Fluxo:** integração → GROK BOT orienta → Funil trabalha → verificações por código → GROK BOT supervisiona → saída para o Coordenador.\n\nO prompt completo com as regras está no nó **Agente · Funil** (System Message).",
+        "content": "## Funil (Hotmart)\nCria o produto, o checkout na moeda local, os bumps e os upsells na Hotmart, e coloca o link do checkout nos botões da página.\n\n**Fluxo:** integração → Muse orienta → Funil trabalha → verificações por código → Muse supervisiona → saída para o Coordenador.\n\nO prompt completo com as regras está no nó **Agente · Funil** (System Message).",
         "width": 520,
         "height": 300,
         "color": 4
       }
     },
     {
-      "id": "2457b031-89c7-4e2d-8484-381b8e80644a",
+      "id": "9f41928a-0c8c-463f-8a1a-8dfa335c56b7",
       "name": "Hotmart · token",
       "type": "n8n-nodes-base.httpRequest",
       "typeVersion": 4.2,
@@ -113,13 +113,13 @@
       "alwaysOutputData": true,
       "credentials": {
         "httpCustomAuth": {
-          "id": "JdJX6JrDCzccgQQ3",
+          "id": "PREENCHER",
           "name": "DR · Hotmart"
         }
       }
     },
     {
-      "id": "65aaeefa-27f3-4258-88b8-4ef4d0bc7e92",
+      "id": "c0472b3a-714a-4caa-b2d0-5c4d5e6778fb",
       "name": "Hotmart · produtos",
       "type": "n8n-nodes-base.httpRequest",
       "typeVersion": 4.2,
@@ -153,7 +153,7 @@
       "waitBetweenTries": 5000
     },
     {
-      "id": "0044486a-2ea6-4638-ad90-88863f1e59bc",
+      "id": "bdebd142-0053-4f4c-b655-2936bba4f3ab",
       "name": "Hotmart · ofertas",
       "type": "n8n-nodes-base.httpRequest",
       "typeVersion": 4.2,
@@ -184,7 +184,7 @@
       "waitBetweenTries": 5000
     },
     {
-      "id": "754420dc-7b54-4191-b74b-321bf65ccd19",
+      "id": "1dfebf57-12af-4585-80db-98ded7430377",
       "name": "Checkout · conferir",
       "type": "n8n-nodes-base.httpRequest",
       "typeVersion": 4.2,
@@ -213,7 +213,7 @@
       "waitBetweenTries": 5000
     },
     {
-      "id": "f393b7bb-2714-4f80-abd2-5aad9b14db88",
+      "id": "462c9797-18a5-475a-8411-3ee2ecf97931",
       "name": "Dados da etapa",
       "type": "n8n-nodes-base.code",
       "typeVersion": 2,
@@ -226,30 +226,34 @@
       }
     },
     {
-      "id": "bb4e719f-d85d-4856-8e2f-7e26a371da42",
-      "name": "Grok (xAI)",
-      "type": "@n8n/n8n-nodes-langchain.lmChatXAiGrok",
-      "typeVersion": 1,
+      "id": "d56ef82b-539e-450b-854b-32fdc3ff7ea0",
+      "name": "Muse (modelo)",
+      "type": "@n8n/n8n-nodes-langchain.lmChatOpenAi",
+      "typeVersion": 1.2,
       "position": [
         2100,
         560
       ],
       "parameters": {
-        "model": "grok-4",
+        "model": {
+          "__rl": true,
+          "mode": "id",
+          "value": "muse-spark-1.3"
+        },
         "options": {
           "temperature": 0.2
         }
       },
       "credentials": {
-        "xAiApi": {
-          "id": "pXsWtHnWwuFVwJnR",
-          "name": "DR · xAI Grok"
+        "openAiApi": {
+          "id": "PREENCHER",
+          "name": "DR · Meta Muse"
         }
       }
     },
     {
-      "id": "6f2f0bf0-82e1-49b6-b66b-cb05f2519c37",
-      "name": "Grok · briefing",
+      "id": "f4c3d9aa-2abe-4f7b-b916-9a92e7921f32",
+      "name": "Muse · briefing",
       "type": "@n8n/n8n-nodes-langchain.agent",
       "typeVersion": 2.2,
       "position": [
@@ -260,7 +264,7 @@
         "promptType": "define",
         "text": "={{ 'CONFIGURAÇÃO:\\n' + JSON.stringify($('Entrada').first().json.config) + '\\n\\nESTADO DO PROJETO (resumo):\\n' + JSON.stringify($('Entrada').first().json.estado || {}).slice(0, 6000) + '\\n\\nDADOS DA INTEGRAÇÃO:\\n' + JSON.stringify($('Dados da etapa').first().json).slice(0, 15000) }}",
         "options": {
-          "systemMessage": "Você é o GROK BOT, supervisor do time Direct Response. Nesta etapa (produto e checkout na Hotmart) você orienta o agente Funil (Hotmart) antes de ele trabalhar.\nPapel do agente: Cria o produto, o checkout na moeda local, os bumps e os upsells na Hotmart, e coloca o link do checkout nos botões da página.\n\nCom base na configuração, no estado do projeto e nos dados da integração, escreva um briefing curto e objetivo para o agente: o que fazer agora, o que observar nos dados, o que é proibido nesta etapa e o critério de pronto. Aponte dados que estão faltando ou não verificados.\n\nRegras que valem para todo o time Direct Response:\n- Nunca inventar dados, números, datas, contagens de anúncios, depoimentos, preços ou prova social. O que não estiver verificado nos dados recebidos deve ser marcado como \"não verificado\".\n- Sem prova social falsa. Sem preço riscado (\"de X por Y\") que nunca foi praticado.\n- Respeitar as políticas de anúncios da Meta, em especial saúde: sem promessa de resultado físico ou de cura, sem antes/depois, sem afirmar atributos pessoais do leitor.\n- Campanhas sobem sempre PAUSADAS. Ninguém do time ativa campanha; quem ativa é o dono da conta.\n- Preço e copy só são publicados com aprovação explícita do dono (campos copy_aprovada e preco_aprovado da configuração).\n- Fale sempre em português do Brasil com o dono do projeto. O conteúdo para o público final sai no idioma do país de destino.\n\nResponda em português, em no máximo 12 linhas numeradas.",
+          "systemMessage": "Você é a MUSE, supervisora do time Direct Response. Nesta etapa (produto e checkout na Hotmart) você orienta o agente Funil (Hotmart) antes de ele trabalhar.\nPapel do agente: Cria o produto, o checkout na moeda local, os bumps e os upsells na Hotmart, e coloca o link do checkout nos botões da página.\n\nCom base na configuração, no estado do projeto e nos dados da integração, escreva um briefing curto e objetivo para o agente: o que fazer agora, o que observar nos dados, o que é proibido nesta etapa e o critério de pronto. Aponte dados que estão faltando ou não verificados.\n\nRegras que valem para todo o time Direct Response:\n- Nunca inventar dados, números, datas, contagens de anúncios, depoimentos, preços ou prova social. O que não estiver verificado nos dados recebidos deve ser marcado como \"não verificado\".\n- Sem prova social falsa. Sem preço riscado (\"de X por Y\") que nunca foi praticado.\n- Respeitar as políticas de anúncios da Meta, em especial saúde: sem promessa de resultado físico ou de cura, sem antes/depois, sem afirmar atributos pessoais do leitor.\n- Campanhas sobem sempre PAUSADAS. Ninguém do time ativa campanha; quem ativa é o dono da conta.\n- Preço e copy só são publicados com aprovação explícita do dono (campos copy_aprovada e preco_aprovado da configuração).\n- Fale sempre em português do Brasil com o dono do projeto. O conteúdo para o público final sai no idioma do país de destino.\n\nResponda em português, em no máximo 12 linhas numeradas.",
           "maxIterations": 4
         }
       },
@@ -270,7 +274,7 @@
       "onError": "continueErrorOutput"
     },
     {
-      "id": "12675238-0373-41a0-a525-7b7aed25dc27",
+      "id": "4b2f4ca0-7461-4774-8104-aa047a799682",
       "name": "Agente · Funil",
       "type": "@n8n/n8n-nodes-langchain.agent",
       "typeVersion": 2.2,
@@ -280,7 +284,7 @@
       ],
       "parameters": {
         "promptType": "define",
-        "text": "={{ 'BRIEFING DO GROK BOT (supervisor):\\n' + $json.output + '\\n\\nCONFIGURAÇÃO:\\n' + JSON.stringify($('Entrada').first().json.config) + '\\n\\nDADOS DA INTEGRAÇÃO:\\n' + JSON.stringify($('Dados da etapa').first().json.dados).slice(0, 40000) }}",
+        "text": "={{ 'BRIEFING DA MUSE (supervisora):\\n' + $json.output + '\\n\\nCONFIGURAÇÃO:\\n' + JSON.stringify($('Entrada').first().json.config) + '\\n\\nDADOS DA INTEGRAÇÃO:\\n' + JSON.stringify($('Dados da etapa').first().json.dados).slice(0, 40000) }}",
         "options": {
           "systemMessage": "Você é o Funil, responsável pela Hotmart.\nMissão: deixar o produto e o checkout prontos na moeda local do destino, com order bumps e upsell, e o link do checkout nos botões da página.\n\nO que você recebe: a configuração (preço aprovado, moeda, país), o resultado das chamadas à API da Hotmart e a verificação do link de checkout.\nImportante: a API pública da Hotmart permite listar produtos e ofertas (preço e moeda), criar link de pagamento e oferta extra. Não encontramos endpoint para criar produto, order bump nem upsell: isso se faz no painel. Por isso você entrega a ficha exata de configuração para o painel e diz o que a verificação automática confirmou ou não.\n\nRegras do Funil:\n- Use somente o preço aprovado que estiver na configuração. Sem preço aprovado, não proponha preço final: devolva pendência.\n- Sem preço riscado de/por. Moeda local do destino.\n- Bumps e upsells só com entregáveis que o dono confirmou que existem; caso contrário, marque como sugestão a confirmar.\n- Garantia, prazo de reembolso e qualquer frase sobre renúncia ao direito de livre resolução: use SÓ o texto aprovado em decisoes.garantia. Você não decide nem interpreta lei. Se não houver texto aprovado, devolva a pendência \"garantia e renúncia de 14 dias: aguardam decisão do dono e revisão jurídica\".\n- O link do checkout deve levar xcod={{ad.id}} nos anúncios; confirme na ficha que o painel está configurado para devolver esse valor (campo external_code nas vendas).\n\nRegras que valem para todo o time Direct Response:\n- Nunca inventar dados, números, datas, contagens de anúncios, depoimentos, preços ou prova social. O que não estiver verificado nos dados recebidos deve ser marcado como \"não verificado\".\n- Sem prova social falsa. Sem preço riscado (\"de X por Y\") que nunca foi praticado.\n- Respeitar as políticas de anúncios da Meta, em especial saúde: sem promessa de resultado físico ou de cura, sem antes/depois, sem afirmar atributos pessoais do leitor.\n- Campanhas sobem sempre PAUSADAS. Ninguém do time ativa campanha; quem ativa é o dono da conta.\n- Preço e copy só são publicados com aprovação explícita do dono (campos copy_aprovada e preco_aprovado da configuração).\n- Fale sempre em português do Brasil com o dono do projeto. O conteúdo para o público final sai no idioma do país de destino.\n\nResponda somente em JSON válido, sem markdown:\n{\"produto\":{\"nome\":\"\",\"formato\":\"\",\"preco\":\"\",\"moeda\":\"\",\"garantia\":\"\"},\"checkout\":{\"url\":\"\",\"idioma\":\"\",\"verificado\":false},\"order_bumps\":[{\"nome\":\"\",\"preco\":\"\",\"status\":\"confirmado|a confirmar\"}],\"upsells\":[{\"nome\":\"\",\"preco\":\"\",\"status\":\"\"}],\"passos_no_painel\":[],\"pendencias\":[]}",
           "maxIterations": 4
@@ -292,7 +296,7 @@
       "onError": "continueErrorOutput"
     },
     {
-      "id": "f4199f77-42a4-45f2-8ae4-9b709a8f204b",
+      "id": "f91af949-7bde-43bc-9f86-28835501921f",
       "name": "Link do checkout nos botões",
       "type": "n8n-nodes-base.code",
       "typeVersion": 2,
@@ -305,7 +309,7 @@
       }
     },
     {
-      "id": "1540e598-25bd-4add-ba6b-7696ca4b03e3",
+      "id": "341d12af-822c-4f26-b239-e7e123210372",
       "name": "HTML → arquivo",
       "type": "n8n-nodes-base.convertToFile",
       "typeVersion": 1.1,
@@ -322,7 +326,7 @@
       }
     },
     {
-      "id": "ae1964fc-5f38-4255-95c9-e0d9fe5da24b",
+      "id": "21fcad52-89bc-472e-b760-fd9c974c2bb2",
       "name": "Regravar index.html",
       "type": "n8n-nodes-base.readWriteFile",
       "typeVersion": 1,
@@ -339,7 +343,7 @@
       "onError": "continueRegularOutput"
     },
     {
-      "id": "2d085a43-c1e1-4b29-ac31-70e11028f67b",
+      "id": "9c173787-90e0-4e9f-8098-e383d553f441",
       "name": "Netlify configurado?",
       "type": "n8n-nodes-base.if",
       "typeVersion": 2.2,
@@ -357,7 +361,7 @@
           },
           "conditions": [
             {
-              "id": "2139489e-4f2d-4d1b-8824-6f1aac61473a",
+              "id": "b1bbda07-0bdb-4b3f-9be8-b62e5e95e4cc",
               "leftValue": "={{ !!$('Entrada').first().json.config.netlify_site_id }}",
               "rightValue": "",
               "operator": {
@@ -374,7 +378,7 @@
       }
     },
     {
-      "id": "8446871f-0a28-4e57-b19f-d331b3fbebcd",
+      "id": "6b4b6985-f120-4e33-8b24-ee3ad575c30f",
       "name": "Preparar deploy",
       "type": "n8n-nodes-base.code",
       "typeVersion": 2,
@@ -387,7 +391,7 @@
       }
     },
     {
-      "id": "df9ad73e-9a66-433d-aa2c-f2386f11d60a",
+      "id": "fc41e5e0-6b22-43f2-ab5b-89c4db873d8d",
       "name": "HTML → index.html",
       "type": "n8n-nodes-base.convertToFile",
       "typeVersion": 1.1,
@@ -404,7 +408,7 @@
       }
     },
     {
-      "id": "135e9c35-5d4b-4ff3-b0bb-7bc6106bc9df",
+      "id": "d77e0472-1696-42a1-90a1-d7a622d51ef1",
       "name": "Compactar (zip)",
       "type": "n8n-nodes-base.compression",
       "typeVersion": 1.1,
@@ -421,7 +425,7 @@
       }
     },
     {
-      "id": "f8f8be73-eb43-4145-84ad-951dddac10b5",
+      "id": "b05c2642-b08e-48a2-b2b6-a0253559f774",
       "name": "Netlify · publicar",
       "type": "n8n-nodes-base.httpRequest",
       "typeVersion": 4.2,
@@ -454,13 +458,13 @@
       "alwaysOutputData": true,
       "credentials": {
         "httpHeaderAuth": {
-          "id": "epCGSYZu06OaC53T",
+          "id": "PREENCHER",
           "name": "DR · Netlify"
         }
       }
     },
     {
-      "id": "a91022c5-1c2b-41da-ab6b-c36ad9ad6dea",
+      "id": "0df5ca94-044a-4aed-9237-97ff3812ee43",
       "name": "Esperar publicação",
       "type": "n8n-nodes-base.wait",
       "typeVersion": 1.1,
@@ -473,10 +477,10 @@
         "amount": 20,
         "unit": "seconds"
       },
-      "webhookId": "ed824085-4348-4272-968b-601ff25850c1"
+      "webhookId": "6866abe4-d3dc-42ab-8437-74613b427461"
     },
     {
-      "id": "62027e07-d7e5-47ae-88c0-192ead8a7cdf",
+      "id": "06aa426f-4712-4418-a051-061c241cd07a",
       "name": "Netlify · conferir deploy",
       "type": "n8n-nodes-base.httpRequest",
       "typeVersion": 4.2,
@@ -500,13 +504,13 @@
       "waitBetweenTries": 5000,
       "credentials": {
         "httpHeaderAuth": {
-          "id": "epCGSYZu06OaC53T",
+          "id": "PREENCHER",
           "name": "DR · Netlify"
         }
       }
     },
     {
-      "id": "ef70cbce-64ba-4c15-9dec-505006a1d84c",
+      "id": "e78ce1d5-0ae5-47b9-aa7c-af655a16985e",
       "name": "Conferência pós-agente",
       "type": "n8n-nodes-base.code",
       "typeVersion": 2,
@@ -519,8 +523,8 @@
       }
     },
     {
-      "id": "6819af2c-83af-4280-87cc-1b21e0e9551f",
-      "name": "Grok · supervisão",
+      "id": "d1e00ec8-6adb-46d5-a1bc-828376b45199",
+      "name": "Muse · supervisão",
       "type": "@n8n/n8n-nodes-langchain.agent",
       "typeVersion": 2.2,
       "position": [
@@ -531,7 +535,7 @@
         "promptType": "define",
         "text": "={{ 'DADOS BRUTOS DA INTEGRAÇÃO:\\n' + JSON.stringify($('Dados da etapa').first().json.dados).slice(0, 20000) + '\\n\\nVERIFICAÇÕES AUTOMÁTICAS (código):\\n' + JSON.stringify(Object.assign({}, $('Dados da etapa').first().json.verificacoes, $('Conferência pós-agente').first().json.verificacoes)) + '\\n\\nSAÍDA DO AGENTE:\\n' + JSON.stringify($('Conferência pós-agente').first().json.saida).slice(0, 25000) }}",
         "options": {
-          "systemMessage": "Você é o GROK BOT, supervisor do time Direct Response. Nesta etapa (produto e checkout na Hotmart) você fiscaliza a entrega do agente Funil (Hotmart).\nPapel do agente: Cria o produto, o checkout na moeda local, os bumps e os upsells na Hotmart, e coloca o link do checkout nos botões da página.\n\nVocê recebe: os dados brutos da integração, as verificações automáticas feitas por código e a saída do agente.\nVerifique: (1) se a entrega cumpre o papel; (2) se algum número, data, preço, depoimento ou prova social NÃO aparece nos dados brutos (isso é dado inventado e reprova); (3) se alguma regra do time foi quebrada; (4) se as verificações automáticas falharam.\nSe qualquer verificação automática falhou, você não pode aprovar.\n\nRegras que valem para todo o time Direct Response:\n- Nunca inventar dados, números, datas, contagens de anúncios, depoimentos, preços ou prova social. O que não estiver verificado nos dados recebidos deve ser marcado como \"não verificado\".\n- Sem prova social falsa. Sem preço riscado (\"de X por Y\") que nunca foi praticado.\n- Respeitar as políticas de anúncios da Meta, em especial saúde: sem promessa de resultado físico ou de cura, sem antes/depois, sem afirmar atributos pessoais do leitor.\n- Campanhas sobem sempre PAUSADAS. Ninguém do time ativa campanha; quem ativa é o dono da conta.\n- Preço e copy só são publicados com aprovação explícita do dono (campos copy_aprovada e preco_aprovado da configuração).\n- Fale sempre em português do Brasil com o dono do projeto. O conteúdo para o público final sai no idioma do país de destino.\n\nResponda somente em JSON válido, sem markdown:\n{\"aprovado\":false,\"nota\":0,\"problemas\":[],\"orientacao_para_o_agente\":\"\",\"proximo_passo\":\"\"}",
+          "systemMessage": "Você é a MUSE, supervisora do time Direct Response. Nesta etapa (produto e checkout na Hotmart) você fiscaliza a entrega do agente Funil (Hotmart).\nPapel do agente: Cria o produto, o checkout na moeda local, os bumps e os upsells na Hotmart, e coloca o link do checkout nos botões da página.\n\nVocê recebe: os dados brutos da integração, as verificações automáticas feitas por código e a saída do agente.\nVerifique: (1) se a entrega cumpre o papel; (2) se algum número, data, preço, depoimento ou prova social NÃO aparece nos dados brutos (isso é dado inventado e reprova); (3) se alguma regra do time foi quebrada; (4) se as verificações automáticas falharam.\nSe qualquer verificação automática falhou, você não pode aprovar.\n\nRegras que valem para todo o time Direct Response:\n- Nunca inventar dados, números, datas, contagens de anúncios, depoimentos, preços ou prova social. O que não estiver verificado nos dados recebidos deve ser marcado como \"não verificado\".\n- Sem prova social falsa. Sem preço riscado (\"de X por Y\") que nunca foi praticado.\n- Respeitar as políticas de anúncios da Meta, em especial saúde: sem promessa de resultado físico ou de cura, sem antes/depois, sem afirmar atributos pessoais do leitor.\n- Campanhas sobem sempre PAUSADAS. Ninguém do time ativa campanha; quem ativa é o dono da conta.\n- Preço e copy só são publicados com aprovação explícita do dono (campos copy_aprovada e preco_aprovado da configuração).\n- Fale sempre em português do Brasil com o dono do projeto. O conteúdo para o público final sai no idioma do país de destino.\n\nResponda somente em JSON válido, sem markdown:\n{\"aprovado\":false,\"nota\":0,\"problemas\":[],\"orientacao_para_o_agente\":\"\",\"proximo_passo\":\"\"}",
           "maxIterations": 4
         }
       },
@@ -541,29 +545,33 @@
       "onError": "continueErrorOutput"
     },
     {
-      "id": "00b270be-cea4-48bf-a62a-810ec8de4a22",
-      "name": "Grok (xAI) supervisor",
-      "type": "@n8n/n8n-nodes-langchain.lmChatXAiGrok",
-      "typeVersion": 1,
+      "id": "4f4cb2f3-67f5-4479-9213-0ec77ebb1de1",
+      "name": "Muse (modelo) supervisor",
+      "type": "@n8n/n8n-nodes-langchain.lmChatOpenAi",
+      "typeVersion": 1.2,
       "position": [
         4820,
         560
       ],
       "parameters": {
-        "model": "grok-4",
+        "model": {
+          "__rl": true,
+          "mode": "id",
+          "value": "muse-spark-1.3"
+        },
         "options": {
           "temperature": 0.2
         }
       },
       "credentials": {
-        "xAiApi": {
-          "id": "pXsWtHnWwuFVwJnR",
-          "name": "DR · xAI Grok"
+        "openAiApi": {
+          "id": "PREENCHER",
+          "name": "DR · Meta Muse"
         }
       }
     },
     {
-      "id": "0985d074-b57a-41ee-b369-d63f8b2eec9b",
+      "id": "d5a16d01-ff5a-4f29-93ce-c51cca00784c",
       "name": "Saída da etapa",
       "type": "n8n-nodes-base.code",
       "typeVersion": 2,
@@ -572,11 +580,11 @@
         300
       ],
       "parameters": {
-        "jsCode": "function parseJSON(s) {\n  if (s && typeof s === 'object') return s;\n  if (typeof s !== 'string') return { erro_parse: true, bruto: s };\n  let t = s.trim().replace(/^```(?:json)?\\s*/i, '').replace(/```\\s*$/, '');\n  const a = t.indexOf('{'), b = t.lastIndexOf('}');\n  if (a >= 0 && b > a) t = t.slice(a, b + 1);\n  try { return JSON.parse(t); } catch (e) { return { erro_parse: true, bruto: s.slice(0, 4000) }; }\n}\nfunction textoDoHtml(html) {\n  return String(html || '')\n    .replace(/<script[\\s\\S]*?<\\/script>/gi, ' ')\n    .replace(/<style[\\s\\S]*?<\\/style>/gi, ' ')\n    .replace(/<br\\s*\\/?>/gi, '\\n').replace(/<\\/(p|h\\d|li|div|section)>/gi, '\\n')\n    .replace(/<[^>]+>/g, ' ').replace(/&nbsp;/g, ' ').replace(/&amp;/g, '&')\n    .replace(/[ \\t]+/g, ' ').replace(/\\n\\s*\\n+/g, '\\n').trim();\n}\n// \"de € 29,90 por\", \"de 29,90 € por\" (formato de Portugal) e \"de 29,90 por\"\nconst PRECO_RISCADO = /(<s>|<del>|line-through|\\bde\\s*:?\\s*(R\\$|€|EUR|US\\$|\\$)\\s?\\d[\\d.,]*\\s*(por|para|apenas|só)\\b|\\bde\\s*:?\\s*\\d+[.,]\\d{2}\\s*(€|EUR|euros?|R\\$|reais)?\\s*(por|para|apenas|só)\\b)/i;\nfunction hashTexto(t) {\n  // FNV-1a 32 bits: identifica a versão de uma entrega (ex.: a copy aprovada)\n  let h = 0x811c9dc5; const s = String(t);\n  for (let i = 0; i < s.length; i++) { h ^= s.charCodeAt(i); h = Math.imul(h, 0x01000193) >>> 0; }\n  return 'v' + h.toString(16).padStart(8, '0');\n}\n// Ampliada com os casos do G-06 (H-20261127-grok-05): \"Perca 10 kg\", \"perda de 10 kg\", \"Elimine 5 quilos\", \"Cure\", \"Só hoje\", \"Últimas 10 vagas\", \"antes/depois\"\nconst CLAIMS_SAUDE = /(antes\\s*(e|\\/)\\s*depois|\\b(perd(a|e|er)|perca|elimin(e|a|ar)|emagre[cç](a|e|er))\\s+(de\\s+)?(até\\s+)?\\d+([.,]\\d+)?\\s*(kg|quilos)|\\bemagre[cç]a\\s+\\d|\\bcur(a|ar|ado|ada|e|em)\\b|resultado\\s+garantido|últimas\\s+(\\d+\\s+)?vagas|\\bsó\\s+hoje\\b)/i;\n// Marcadores que não podem sobrar na página publicada\nconst MARCADOR_PENDENTE = /\\[[A-ZÇÃÕÁÉÍÓÚÊÂÔ][A-ZÇÃÕÁÉÍÓÚÊÂÔ \\-]{2,}\\]|\\{\\{[^}]+\\}\\}/;\n\nconst ETAPA = 'funil';\nconst sup = parseJSON($json.output);\nconst dados = $('Dados da etapa').first().json;\nconst pos = $('Conferência pós-agente').first().json;\nconst verificacoes = Object.assign({}, dados.verificacoes || {}, pos.verificacoes || {});\nconst falhas = Object.entries(verificacoes).filter(([k, v]) => v !== true).map(([k]) => k);\nconst aprovadoAgente = pos.saida && pos.saida.aprovado === false ? false : true; // o Revisor tem voto próprio\nconst aprovado = sup.aprovado === true && falhas.length === 0 && aprovadoAgente;\nreturn [{ json: {\n  etapa: ETAPA, agente: 'Funil',\n  aprovado, seguir: aprovado, pulada: false, bloqueado: false,\n  falhas_automaticas: falhas, verificacoes, avisos: Object.assign({}, dados.avisos || {}, pos.avisos || {}),\n  briefing_grok: $('Grok · briefing').first().json.output,\n  saida: pos.saida, saida_hash: hashTexto(JSON.stringify(pos.saida || {})), supervisor: sup, em: new Date().toISOString()\n} }];"
+        "jsCode": "function parseJSON(s) {\n  if (s && typeof s === 'object') return s;\n  if (typeof s !== 'string') return { erro_parse: true, bruto: s };\n  let t = s.trim().replace(/^```(?:json)?\\s*/i, '').replace(/```\\s*$/, '');\n  const a = t.indexOf('{'), b = t.lastIndexOf('}');\n  if (a >= 0 && b > a) t = t.slice(a, b + 1);\n  try { return JSON.parse(t); } catch (e) { return { erro_parse: true, bruto: s.slice(0, 4000) }; }\n}\nfunction textoDoHtml(html) {\n  return String(html || '')\n    .replace(/<script[\\s\\S]*?<\\/script>/gi, ' ')\n    .replace(/<style[\\s\\S]*?<\\/style>/gi, ' ')\n    .replace(/<br\\s*\\/?>/gi, '\\n').replace(/<\\/(p|h\\d|li|div|section)>/gi, '\\n')\n    .replace(/<[^>]+>/g, ' ').replace(/&nbsp;/g, ' ').replace(/&amp;/g, '&')\n    .replace(/[ \\t]+/g, ' ').replace(/\\n\\s*\\n+/g, '\\n').trim();\n}\n// \"de € 29,90 por\", \"de 29,90 € por\" (formato de Portugal) e \"de 29,90 por\"\nconst PRECO_RISCADO = /(<s>|<del>|line-through|\\bde\\s*:?\\s*(R\\$|€|EUR|US\\$|\\$)\\s?\\d[\\d.,]*\\s*(por|para|apenas|só)\\b|\\bde\\s*:?\\s*\\d+[.,]\\d{2}\\s*(€|EUR|euros?|R\\$|reais)?\\s*(por|para|apenas|só)\\b)/i;\nfunction hashTexto(t) {\n  // FNV-1a 32 bits: identifica a versão de uma entrega (ex.: a copy aprovada)\n  let h = 0x811c9dc5; const s = String(t);\n  for (let i = 0; i < s.length; i++) { h ^= s.charCodeAt(i); h = Math.imul(h, 0x01000193) >>> 0; }\n  return 'v' + h.toString(16).padStart(8, '0');\n}\n// Ampliada com os casos do G-06 (H-20261127-grok-05): \"Perca 10 kg\", \"perda de 10 kg\", \"Elimine 5 quilos\", \"Cure\", \"Só hoje\", \"Últimas 10 vagas\", \"antes/depois\"\nconst CLAIMS_SAUDE = /(antes\\s*(e|\\/)\\s*depois|\\b(perd(a|e|er)|perca|elimin(e|a|ar)|emagre[cç](a|e|er))\\s+(de\\s+)?(até\\s+)?\\d+([.,]\\d+)?\\s*(kg|quilos)|\\bemagre[cç]a\\s+\\d|\\bcur(a|ar|ado|ada|e|em)\\b|resultado\\s+garantido|últimas\\s+(\\d+\\s+)?vagas|\\bsó\\s+hoje\\b)/i;\n// Marcadores que não podem sobrar na página publicada\nconst MARCADOR_PENDENTE = /\\[[A-ZÇÃÕÁÉÍÓÚÊÂÔ][A-ZÇÃÕÁÉÍÓÚÊÂÔ \\-]{2,}\\]|\\{\\{[^}]+\\}\\}/;\n\nconst ETAPA = 'funil';\nconst sup = parseJSON($json.output);\nconst dados = $('Dados da etapa').first().json;\nconst pos = $('Conferência pós-agente').first().json;\nconst verificacoes = Object.assign({}, dados.verificacoes || {}, pos.verificacoes || {});\nconst falhas = Object.entries(verificacoes).filter(([k, v]) => v !== true).map(([k]) => k);\nconst aprovadoAgente = pos.saida && pos.saida.aprovado === false ? false : true; // o Revisor tem voto próprio\nconst aprovado = sup.aprovado === true && falhas.length === 0 && aprovadoAgente;\nreturn [{ json: {\n  etapa: ETAPA, agente: 'Funil',\n  aprovado, seguir: aprovado, pulada: false, bloqueado: false,\n  falhas_automaticas: falhas, verificacoes, avisos: Object.assign({}, dados.avisos || {}, pos.avisos || {}),\n  briefing_muse: $('Muse · briefing').first().json.output,\n  saida: pos.saida, saida_hash: hashTexto(JSON.stringify(pos.saida || {})), supervisor: sup, em: new Date().toISOString()\n} }];"
       }
     },
     {
-      "id": "69c17da9-e6b6-4f2f-85ee-43e87711f132",
+      "id": "e233fa2d-3113-48d2-bef4-2634008da707",
       "name": "Falha do modelo",
       "type": "n8n-nodes-base.code",
       "typeVersion": 2,
@@ -585,7 +593,7 @@
         600
       ],
       "parameters": {
-        "jsCode": "const ETAPA = 'funil';\nconst e = $json.error || {};\nconst msg = String((e && (e.message || e.description)) || (typeof e === 'string' ? e : '') || 'erro desconhecido').slice(0, 500);\nreturn [{ json: {\n  etapa: ETAPA, agente: 'Funil',\n  aprovado: false, seguir: false, pulada: false, bloqueado: false,\n  motivo: 'falha do modelo (Grok/xAI) depois de 3 tentativas: ' + msg,\n  falhas_automaticas: ['modelo_respondeu'], verificacoes: { modelo_respondeu: false },\n  em: new Date().toISOString()\n} }];"
+        "jsCode": "const ETAPA = 'funil';\nconst e = $json.error || {};\nconst msg = String((e && (e.message || e.description)) || (typeof e === 'string' ? e : '') || 'erro desconhecido').slice(0, 500);\nreturn [{ json: {\n  etapa: ETAPA, agente: 'Funil',\n  aprovado: false, seguir: false, pulada: false, bloqueado: false,\n  motivo: 'falha do modelo (Muse/Meta) depois de 3 tentativas: ' + msg,\n  falhas_automaticas: ['modelo_respondeu'], verificacoes: { modelo_respondeu: false },\n  em: new Date().toISOString()\n} }];"
       }
     }
   ],
@@ -678,14 +686,14 @@
       "main": [
         [
           {
-            "node": "Grok · briefing",
+            "node": "Muse · briefing",
             "type": "main",
             "index": 0
           }
         ]
       ]
     },
-    "Grok · briefing": {
+    "Muse · briefing": {
       "main": [
         [
           {
@@ -703,11 +711,11 @@
         ]
       ]
     },
-    "Grok (xAI)": {
+    "Muse (modelo)": {
       "ai_languageModel": [
         [
           {
-            "node": "Grok · briefing",
+            "node": "Muse · briefing",
             "type": "ai_languageModel",
             "index": 0
           },
@@ -854,11 +862,11 @@
         ]
       ]
     },
-    "Grok (xAI) supervisor": {
+    "Muse (modelo) supervisor": {
       "ai_languageModel": [
         [
           {
-            "node": "Grok · supervisão",
+            "node": "Muse · supervisão",
             "type": "ai_languageModel",
             "index": 0
           }
@@ -869,14 +877,14 @@
       "main": [
         [
           {
-            "node": "Grok · supervisão",
+            "node": "Muse · supervisão",
             "type": "main",
             "index": 0
           }
         ]
       ]
     },
-    "Grok · supervisão": {
+    "Muse · supervisão": {
       "main": [
         [
           {
@@ -899,6 +907,6 @@
     "executionOrder": "v1",
     "saveManualExecutions": true,
     "callerPolicy": "workflowsFromSameOwner",
-    "errorWorkflow": "rUNQVY24WtvxDK5l"
+    "errorWorkflow": "ID_erros"
   }
 }

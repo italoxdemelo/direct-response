@@ -7,6 +7,21 @@ Log de tudo o que muda no projeto, **entrada mais recente no topo**. Toda IA lê
 
 <!-- NOVAS ENTRADAS AQUI (logo abaixo desta linha) -->
 
+### H-20261208-italo-01 — Trocar o Grok pela Muse e ligar a Muse ao WhatsApp com um dono por etapa
+
+- **Data/hora:** 2026-12-08 16:20 (America/Bahia UTC-3)
+- **Autor:** italo — Claude
+- **Tipo:** decisão + mudança de arquivo
+- **O que mudou:** (1) **Decisões do Italo** no chat do projeto em 08/12 (15:20 a 15:51): o GROK BOT sai do fluxo e entra a **Muse** (Meta); cada etapa tem um dono que aprova pelo WhatsApp: **Arthur** = Radar, Funil e Tráfego; **Italo** = Headline Killer, Construtor e Claquete; a **copy final passa a ser aprovada pelo Italo**; a Muse usa **um número próprio** ligado ao n8n e cada um fala com ela do WhatsApp pessoal; o OpenBot aceita ser chamado por API (detalhes não vieram, P-16). Proposta: Revisor automático, sem dono. (2) Agentes e supervisão passam a usar a **Muse Spark** (Meta Model API, compatível com OpenAI; credencial `DR · Meta Muse`). (3) Claquete gera imagens com a **Muse Image**; a xAI fica de reserva (`provedor_imagem`). (4) Workflows novos **10 Muse · WhatsApp**, **11 Muse · motor** e **12 Muse · enviar e salvar**: briefing e entrega com botões Aprovar/Ajustar/Pausar, só o dono aprova e só a versão pendente, Funil e Claquete em paralelo, Revisor automático, comandos (`iniciar`, `status`, `pendentes`, `pausar`, `retomar`, `revisar`), modelo de mensagem depois de 24 h, aprovações gravadas em `muse.json`. (5) Coordenador vira **00 Coordenador (manual)** (o gerador atualiza o workflow antigo pelo nome velho). (6) `AGENTS.md` e `openbot/BRUNO.md`: copy final com o ok do Italo e donos das etapas.
+- **Por quê:** o Italo pediu no chat do projeto para incluir a "IA da MUSE" no fluxo, tirar o Grok, dividir as etapas com o Arthur e ter a Muse intermediando pelo WhatsApp, pedindo aprovação a cada um. Arquitetura: Claude Doc "Arquitetura: duas Muses no WhatsApp".
+- **Arquivos tocados:** `n8n/tools/gerar.mjs`, `n8n/tools/codigos.mjs`, `n8n/tools/prompts.mjs`, `n8n/tools/muse.mjs` (novo), `n8n/tools/testar-codigos.mjs`, `n8n/tools/testar-muse.mjs` (novo), `n8n/workflows/*.json` (inclui 10, 11 e 12 novos), `n8n/README.md`, `AGENTS.md`, `openbot/BRUNO.md`, `historico/CHANGELOG.md`, `historico/MAPA-DEPENDENCIAS.md`; fora do repositório: nada (n8n do PC não foi alterado).
+- **Continua:** H-20261130-italo-02
+- **Depende de:** —
+- **Resolve:** —
+- **Abre:** P-16 (API do OpenBot), P-17 (ligar a Muse: chave, número, modelo de 24 h, endereço público, `config.json`)
+- **Verificação:** `testar-codigos.mjs`: TODOS OS TESTES PASSARAM. `testar-muse.mjs` (novo): TODOS OS TESTES DA MUSE PASSARAM, com um projeto simulado do início ao fim (número fora da lista ignorado, número sem o 9 reconhecido, Italo não aprova etapa do Arthur, botão de versão antiga recusado, ajuste refaz a etapa e derruba a copy aprovada antiga, preço pelo Ajustar do Funil, Funil e Claquete em paralelo, Revisor reprovado avisa os dois, Tráfego PAUSADO, pausar/retomar, aviso literal sem reescrita, corte de 1000 caracteres, modelo no erro 131047). `gerar.mjs --so-json` + `checar.mjs`: ok nos 12 (00: 38 nós, 01: 16, 02: 15, 03: 27, 04: 28, 05: 21, 06: 17, 07: 35, 10: 8, 11: 26, 12: 12, 99: 6). **Não verificado:** nenhuma chamada real (Meta Model API sem chave; o id `muse-spark-1.3` e o caminho `/v1/images/generations` vêm de documentação de terceiros), a credencial OpenAI com outro Base URL no n8n 2.46.4, o formato do item do gatilho do WhatsApp e a publicação no n8n do PC (não rodou `gerar.mjs` sem `--so-json`).
+- **Próximo passo:** Italo revisa o PR; depois roda `node tools/gerar.mjs` no PC e resolve P-17 (chave, número, modelo, endereço público, números no nó ⚙️ Muse, `config.json`); manda os detalhes da API do OpenBot (P-16).
+
 ### H-20261130-italo-02 — Recriar no OpenBot o time Direct Response (Bruno v2.0 + 7 agentes)
 
 - **Data/hora:** 2026-11-30 21:10 (America/Bahia UTC-3)

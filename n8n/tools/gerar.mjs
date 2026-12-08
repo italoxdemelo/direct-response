@@ -6,8 +6,9 @@ import { writeFileSync, mkdirSync } from 'node:fs';
 import { randomUUID } from 'node:crypto';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { AGENTES, supervisorBriefing, supervisorRevisao, COORDENADOR_PLANO, COORDENADOR_RELATORIO } from './prompts.mjs';
+import { AGENTES, supervisorBriefing, supervisorRevisao, COORDENADOR_PLANO, COORDENADOR_RELATORIO, MUSE_MENSAGEM } from './prompts.mjs';
 import * as C from './codigos.mjs';
+import * as M from './muse.mjs';
 
 const RAIZ = join(dirname(fileURLToPath(import.meta.url)), '..');
 const N8N = (process.env.N8N_URL || 'http://localhost:5678').replace(/\/$/, '');
@@ -15,10 +16,13 @@ const KEY = process.env.N8N_API_KEY;
 const SO_JSON = process.argv.includes('--so-json');
 const TAG = 'Direct Response';
 const PREFIXO = 'Direct Response · ';
-const MODELO_GROK = 'grok-4';
+// Modelo de texto dos agentes e do supervisor: Muse Spark, pela Meta Model API (compatível com OpenAI).
+// O id do modelo vem da documentação pública de set/2026 (não conferido numa chamada real); troque por DR_MODELO_TEXTO se mudar.
+const MODELO_TEXTO = process.env.DR_MODELO_TEXTO || 'muse-spark-1.3';
+const MUSE_BASE_URL = 'https://api.meta.ai/v1';
 // Onde o workflow 99 Erros grava um arquivo por erro (pasta que o n8n pode escrever)
 const PASTA_ERROS = process.env.DR_PASTA_ERROS || 'C:\\Users\\italo\\Downloads\\claude\\canal-dark-n8n\\data\\direct-response\\erros';
-// Repetições: nós Grok e leituras HTTP tentam 3 vezes, 5 s entre tentativas
+// Repetições: nós de modelo (Muse) e leituras HTTP tentam 3 vezes, 5 s entre tentativas
 const RETRY = { retryOnFail: true, maxTries: 3, waitBetweenTries: 5000 };
 
 // ---------- API ----------
@@ -42,11 +46,17 @@ async function listarTudo(path) {
 
 // ---------- credenciais (placeholders; o usuário cola as chaves no n8n) ----------
 const CREDS = {
+  // Muse (Meta Model API): agentes, supervisor e Muse do WhatsApp. Credencial do tipo OpenAI com o endereço da Meta.
+  muse: { name: 'DR · Meta Muse', type: 'openAiApi', data: { apiKey: 'COLE_AQUI_A_CHAVE_DA_META_MODEL_API', url: MUSE_BASE_URL } },
+  // xAI: só reserva para imagens (config.provedor_imagem = 'xai')
   xai: { name: 'DR · xAI Grok', type: 'xAiApi', data: { apiKey: 'COLE_AQUI_A_CHAVE_DA_XAI' } },
   meta: { name: 'DR · Meta (token de sistema)', type: 'facebookGraphApi', data: { accessToken: 'COLE_AQUI_O_TOKEN_DA_META' } },
   hotmart: { name: 'DR · Hotmart', type: 'httpCustomAuth', data: { json: JSON.stringify({ headers: { Authorization: 'Basic COLE_AQUI_O_BASIC_DA_HOTMART' }, qs: { client_id: 'COLE_AQUI_O_CLIENT_ID', client_secret: 'COLE_AQUI_O_CLIENT_SECRET' } }) } },
   // Opcional: só é usada se config.netlify_site_id estiver preenchido
-  netlify: { name: 'DR · Netlify', type: 'httpHeaderAuth', data: { name: 'Authorization', value: 'Bearer COLE_AQUI_O_TOKEN_DO_NETLIFY' } }
+  netlify: { name: 'DR · Netlify', type: 'httpHeaderAuth', data: { name: 'Authorization', value: 'Bearer COLE_AQUI_O_TOKEN_DO_NETLIFY' } },
+  // Muse no WhatsApp (Cloud API): envio com o token do usuário do sistema; o gatilho usa o App ID e o App Secret do app da Meta
+  whatsapp: { name: 'DR · WhatsApp (envio)', type: 'httpHeaderAuth', data: { name: 'Authorization', value: 'Bearer COLE_AQUI_O_TOKEN_DO_WHATSAPP' } },
+  whatsappGatilho: { name: 'DR · WhatsApp (gatilho)', type: 'whatsAppTriggerApi', data: { clientId: 'COLE_AQUI_O_APP_ID', clientSecret: 'COLE_AQUI_O_APP_SECRET' } }
 };
 const credRef = {}; // chave -> {id, name}
 
@@ -56,15 +66,21 @@ async function garantirCredenciais() {
   for (const [k, c] of Object.entries(CREDS)) {
     const ja = existentes.find(x => x.name === c.name && x.type === c.type);
     if (ja) { credRef[k] = { id: ja.id, name: ja.name }; console.log('credencial já existe:', c.name); continue; }
-    const r = await api('POST', '/credentials', c);
-    credRef[k] = { id: r.id, name: r.name };
-    console.log('credencial criada (placeholder):', c.name);
+    try {
+      const r = await api('POST', '/credentials', c);
+      credRef[k] = { id: r.id, name: r.name };
+      console.log('credencial criada (placeholder):', c.name);
+    } catch (e) {
+      // Ex.: o esquema da credencial mudou nesta versão do n8n. O workflow sai sem credencial nesse nó; crie-a à mão com este nome.
+      credRef[k] = { id: '', name: c.name };
+      console.warn('NÃO criou a credencial', c.name, '— crie à mão no n8n com esse nome:', e.message);
+    }
   }
 }
 
 // ---------- construtor de workflow ----------
 class WF {
-  constructor(name) { this.name = name; this.nodes = []; this.connections = {}; this.x = 0; this.errorWorkflow = null; }
+  constructor(name, nomesAntigos = []) { this.name = name; this.nomesAntigos = nomesAntigos; this.nodes = []; this.connections = {}; this.x = 0; this.errorWorkflow = null; }
   add(name, type, typeVersion, parameters, pos, extra = {}) {
     this.nodes.push({ id: randomUUID(), name, type, typeVersion, position: pos, parameters, ...extra });
     return name;
@@ -83,8 +99,8 @@ class WF {
 }
 
 const code = (wf, name, js, pos, extra) => wf.add(name, 'n8n-nodes-base.code', 2, { jsCode: js.trim() }, pos, extra);
-const grokModel = (wf, name, pos) => wf.add(name, '@n8n/n8n-nodes-langchain.lmChatXAiGrok', 1,
-  { model: MODELO_GROK, options: { temperature: 0.2 } }, pos, { credentials: { xAiApi: credRef.xai } });
+const museModel = (wf, name, pos) => wf.add(name, '@n8n/n8n-nodes-langchain.lmChatOpenAi', 1.2,
+  { model: { __rl: true, mode: 'id', value: MODELO_TEXTO }, options: { temperature: 0.2 } }, pos, { credentials: { openAiApi: credRef.muse } });
 // onError: 'continueErrorOutput' cria a saída 1 (erro), ligada ao nó "Falha do modelo" da etapa;
 // no coordenador usa 'continueRegularOutput' para a rodada seguir até o relatório.
 const agente = (wf, name, sistema, texto, pos, onError = 'continueErrorOutput') => wf.add(name, '@n8n/n8n-nodes-langchain.agent', 2.2,
@@ -98,6 +114,8 @@ function http(wf, name, pos, { method = 'GET', url, cred, qsJson, headers, bodyJ
   const p = { method, url: '=' + url, options: {} };
   if (cred === 'meta') { p.authentication = 'predefinedCredentialType'; p.nodeCredentialType = 'facebookGraphApi'; }
   if (cred === 'xai') { p.authentication = 'predefinedCredentialType'; p.nodeCredentialType = 'xAiApi'; }
+  if (cred === 'muse') { p.authentication = 'predefinedCredentialType'; p.nodeCredentialType = 'openAiApi'; }
+  if (cred === 'whatsapp') { p.authentication = 'genericCredentialType'; p.genericAuthType = 'httpHeaderAuth'; }
   if (cred === 'hotmart') { p.authentication = 'genericCredentialType'; p.genericAuthType = 'httpCustomAuth'; }
   if (cred === 'netlify') { p.authentication = 'genericCredentialType'; p.genericAuthType = 'httpHeaderAuth'; }
   if (qsJson) { p.sendQuery = true; p.specifyQuery = 'json'; p.jsonQuery = '=' + qsJson; }
@@ -120,6 +138,8 @@ function http(wf, name, pos, { method = 'GET', url, cred, qsJson, headers, bodyJ
   const extra = { onError: 'continueRegularOutput', alwaysOutputData: true, ...(retry ? RETRY : {}) };
   if (cred === 'meta') extra.credentials = { facebookGraphApi: credRef.meta };
   if (cred === 'xai') extra.credentials = { xAiApi: credRef.xai };
+  if (cred === 'muse') extra.credentials = { openAiApi: credRef.muse };
+  if (cred === 'whatsapp') extra.credentials = { httpHeaderAuth: credRef.whatsapp };
   if (cred === 'hotmart') extra.credentials = { httpCustomAuth: credRef.hotmart };
   if (cred === 'netlify') extra.credentials = { httpHeaderAuth: credRef.netlify };
   return wf.add(name, 'n8n-nodes-base.httpRequest', 4.2, p, pos, extra);
@@ -165,40 +185,40 @@ function abertura(wf, chave, preReqBody) {
   code(wf, 'Bloqueado / pulada', sub(C.BLOQUEADO, { __ETAPA__: chave, __AGENTE__: a.nome }), [660, 520]);
   wf.link('Entrada', 'Pré-requisitos'); wf.link('Pré-requisitos', 'Pode rodar?');
   wf.link('Pode rodar?', 'Bloqueado / pulada', 1);
-  sticky(wf, 'Sobre este agente', `## ${a.nome} (${a.papel})\n${a.descricao}\n\n**Fluxo:** integração → GROK BOT orienta → ${a.nome} trabalha → verificações por código → GROK BOT supervisiona → saída para o Coordenador.\n\nO prompt completo com as regras está no nó **Agente · ${a.nome}** (System Message).`, [-40, -40], 520, 300, 4);
+  sticky(wf, 'Sobre este agente', `## ${a.nome} (${a.papel})\n${a.descricao}\n\n**Fluxo:** integração → Muse orienta → ${a.nome} trabalha → verificações por código → Muse supervisiona → saída para o Coordenador.\n\nO prompt completo com as regras está no nó **Agente · ${a.nome}** (System Message).`, [-40, -40], 520, 300, 4);
   return 'Pode rodar?';
 }
 
-// Fechamento padrão: Dados da etapa -> Grok briefing -> Agente -> [pós...] -> Grok revisão -> Saída
+// Fechamento padrão: Dados da etapa -> Muse briefing -> Agente -> [pós...] -> Muse revisão -> Saída
 // pos: lista de nomes já criados que formam a cadeia após o agente (o último precisa devolver {saida, verificacoes})
 function fechamento(wf, chave, x0, montarPos) {
   const a = AGENTES[chave];
   const y = 300;
   const agenteNome = 'Agente · ' + a.nome;
-  grokModel(wf, 'Grok (xAI)', [x0 + 340, y + 260]);
-  agente(wf, 'Grok · briefing', supervisorBriefing(chave),
+  museModel(wf, 'Muse (modelo)', [x0 + 340, y + 260]);
+  agente(wf, 'Muse · briefing', supervisorBriefing(chave),
     "{{ 'CONFIGURAÇÃO:\\n' + JSON.stringify($('Entrada').first().json.config) + '\\n\\nESTADO DO PROJETO (resumo):\\n' + JSON.stringify($('Entrada').first().json.estado || {}).slice(0, 6000) + '\\n\\nDADOS DA INTEGRAÇÃO:\\n' + JSON.stringify($('Dados da etapa').first().json).slice(0, 15000) }}",
     [x0, y]);
   agente(wf, agenteNome, a.sistema,
-    "{{ 'BRIEFING DO GROK BOT (supervisor):\\n' + $json.output + '\\n\\nCONFIGURAÇÃO:\\n' + JSON.stringify($('Entrada').first().json.config) + '\\n\\nDADOS DA INTEGRAÇÃO:\\n' + JSON.stringify($('Dados da etapa').first().json.dados).slice(0, 40000) }}",
+    "{{ 'BRIEFING DA MUSE (supervisora):\\n' + $json.output + '\\n\\nCONFIGURAÇÃO:\\n' + JSON.stringify($('Entrada').first().json.config) + '\\n\\nDADOS DA INTEGRAÇÃO:\\n' + JSON.stringify($('Dados da etapa').first().json.dados).slice(0, 40000) }}",
     [x0 + 300, y]);
-  wf.link('Dados da etapa', 'Grok · briefing');
-  wf.link('Grok · briefing', agenteNome);
-  wf.link('Grok (xAI)', 'Grok · briefing', 0, 'ai_languageModel');
-  wf.link('Grok (xAI)', agenteNome, 0, 'ai_languageModel');
+  wf.link('Dados da etapa', 'Muse · briefing');
+  wf.link('Muse · briefing', agenteNome);
+  wf.link('Muse (modelo)', 'Muse · briefing', 0, 'ai_languageModel');
+  wf.link('Muse (modelo)', agenteNome, 0, 'ai_languageModel');
   const { primeiro, ultimo, xFim } = montarPos(x0 + 600, y, agenteNome);
   wf.link(agenteNome, primeiro);
-  agente(wf, 'Grok · supervisão', supervisorRevisao(chave),
+  agente(wf, 'Muse · supervisão', supervisorRevisao(chave),
     "{{ 'DADOS BRUTOS DA INTEGRAÇÃO:\\n' + JSON.stringify($('Dados da etapa').first().json.dados).slice(0, 20000) + '\\n\\nVERIFICAÇÕES AUTOMÁTICAS (código):\\n' + JSON.stringify(Object.assign({}, $('Dados da etapa').first().json.verificacoes, $('" + ultimo + "').first().json.verificacoes)) + '\\n\\nSAÍDA DO AGENTE:\\n' + JSON.stringify($('" + ultimo + "').first().json.saida).slice(0, 25000) }}",
     [xFim, y]);
-  grokModel(wf, 'Grok (xAI) supervisor', [xFim + 40, y + 260]);
-  wf.link('Grok (xAI) supervisor', 'Grok · supervisão', 0, 'ai_languageModel');
-  wf.link(ultimo, 'Grok · supervisão');
+  museModel(wf, 'Muse (modelo) supervisor', [xFim + 40, y + 260]);
+  wf.link('Muse (modelo) supervisor', 'Muse · supervisão', 0, 'ai_languageModel');
+  wf.link(ultimo, 'Muse · supervisão');
   code(wf, 'Saída da etapa', sub(C.SAIDA, { __ETAPA__: chave, __AGENTE__: a.nome, __POS__: ultimo }), [xFim + 300, y]);
-  wf.link('Grok · supervisão', 'Saída da etapa');
+  wf.link('Muse · supervisão', 'Saída da etapa');
   // Falha do modelo: depois de 3 tentativas, a etapa reprova com motivo (a rodada segue até o relatório)
   code(wf, 'Falha do modelo', sub(C.FALHA_MODELO, { __ETAPA__: chave, __AGENTE__: a.nome }), [xFim + 300, y + 300]);
-  for (const n of ['Grok · briefing', agenteNome, 'Grok · supervisão']) wf.link(n, 'Falha do modelo', 1);
+  for (const n of ['Muse · briefing', agenteNome, 'Muse · supervisão']) wf.link(n, 'Falha do modelo', 1);
 }
 
 const posSimples = (wf, nomePos, js) => (x, y) => { code(wf, nomePos, js, [x, y]); return { primeiro: nomePos, ultimo: nomePos, xFim: x + 260 }; };
@@ -291,15 +311,23 @@ else if (!cfg.copy_aprovada_hash || estado.headline.saida_hash !== cfg.copy_apro
   wf.link(ok, 'Dados da etapa', 0);
   fechamento(wf, 'claquete', 880, (x, y) => {
     code(wf, 'Imagens → itens', C.CLAQUETE_ITENS, [x, y]);
-    http(wf, 'xAI · gerar imagem', [x + 220, y], { method: 'POST', url: 'https://api.x.ai/v1/images/generations', cred: 'xai',
-      bodyJson: "{{ JSON.stringify({ model: $('Entrada').first().json.config.modelo_imagem || 'grok-2-image', prompt: $json.prompt, n: 1, response_format: 'b64_json' }) }}" });
-    // O link da xAI expira: a imagem é gravada no disco (pasta_saida\<slug>\criativos) e é esse arquivo que o Tráfego sobe na Meta
-    code(wf, 'Imagens → arquivos', C.CLAQUETE_ARQUIVOS, [x + 440, y]);
-    wf.add('Gravar criativos', 'n8n-nodes-base.readWriteFile', 1, { operation: 'write', fileName: '={{ $json.arquivo }}', dataPropertyName: 'data', options: {} }, [x + 660, y], { onError: 'continueRegularOutput', alwaysOutputData: true });
-    code(wf, 'Conferência pós-agente', C.CLAQUETE_POS, [x + 880, y]);
-    wf.link('Imagens → itens', 'xAI · gerar imagem'); wf.link('xAI · gerar imagem', 'Imagens → arquivos'); wf.link('Imagens → arquivos', 'Gravar criativos'); wf.link('Gravar criativos', 'Conferência pós-agente');
-    sticky(wf, 'Vídeos', '### Vídeos\nA Claquete devolve o plano de cada vídeo (cenas, texto na tela, locução). Para renderizar, ligue aqui o gerador de vídeo que preferir (fal.ai, Higgsfield ou o estúdio de vídeo local) com os campos de `saida.plano.videos`.', [x + 180, y + 220], 380, 200, 6);
-    return { primeiro: 'Imagens → itens', ultimo: 'Conferência pós-agente', xFim: x + 1100 };
+    // Provedor de imagem: Muse Image (padrão) ou xAI (reserva), escolhido em config.provedor_imagem.
+    // O caminho /images/generations da Meta segue o padrão OpenAI e não foi conferido numa chamada real.
+    ifTrue(wf, 'Imagem pela xAI?', "{{ $('Entrada').first().json.config.provedor_imagem === 'xai' }}", [x + 220, y]);
+    http(wf, 'Muse · gerar imagem', [x + 440, y + 120], { method: 'POST', url: MUSE_BASE_URL + '/images/generations', cred: 'muse',
+      bodyJson: "{{ JSON.stringify({ model: $('Entrada').first().json.config.modelo_imagem || 'muse-image-1.0', prompt: $json.prompt, n: 1, response_format: 'b64_json' }) }}" });
+    http(wf, 'xAI · gerar imagem', [x + 440, y - 120], { method: 'POST', url: 'https://api.x.ai/v1/images/generations', cred: 'xai',
+      bodyJson: "{{ JSON.stringify({ model: $('Entrada').first().json.config.modelo_imagem_xai || 'grok-2-image', prompt: $json.prompt, n: 1, response_format: 'b64_json' }) }}" });
+    // O link da imagem expira: a imagem é gravada no disco (pasta_saida\<slug>\criativos) e é esse arquivo que o Tráfego sobe na Meta
+    code(wf, 'Imagens → arquivos', C.CLAQUETE_ARQUIVOS, [x + 660, y]);
+    wf.add('Gravar criativos', 'n8n-nodes-base.readWriteFile', 1, { operation: 'write', fileName: '={{ $json.arquivo }}', dataPropertyName: 'data', options: {} }, [x + 880, y], { onError: 'continueRegularOutput', alwaysOutputData: true });
+    code(wf, 'Conferência pós-agente', C.CLAQUETE_POS, [x + 1100, y]);
+    wf.link('Imagens → itens', 'Imagem pela xAI?');
+    wf.link('Imagem pela xAI?', 'xAI · gerar imagem', 0); wf.link('Imagem pela xAI?', 'Muse · gerar imagem', 1);
+    wf.link('xAI · gerar imagem', 'Imagens → arquivos'); wf.link('Muse · gerar imagem', 'Imagens → arquivos');
+    wf.link('Imagens → arquivos', 'Gravar criativos'); wf.link('Gravar criativos', 'Conferência pós-agente');
+    sticky(wf, 'Vídeos', '### Vídeos\nA Claquete devolve o plano de cada vídeo (cenas, texto na tela, locução). Para renderizar, ligue aqui o gerador de vídeo que preferir (fal.ai, Higgsfield ou o estúdio de vídeo local) com os campos de `saida.plano.videos`.', [x + 180, y + 260], 380, 200, 6);
+    return { primeiro: 'Imagens → itens', ultimo: 'Conferência pós-agente', xFim: x + 1320 };
   });
   return wf;
 }
@@ -381,20 +409,21 @@ if (!(cfg.criativos_aprovados === true && cfg.criativos_aprovados_hash && estado
 const ORDEM = [['radar', '01'], ['headline', '02'], ['construtor', '03'], ['funil', '04'], ['claquete', '05'], ['revisor', '06'], ['trafego', '07']];
 
 function wfCoordenador(ids) {
-  const wf = new WF(PREFIXO + '00 Coordenador (GROK BOT)');
+  // Rodada manual de todas as etapas (sem WhatsApp). O fluxo do dia a dia é a Muse (10 e 11).
+  const wf = new WF(PREFIXO + '00 Coordenador (manual)', [PREFIXO + '00 Coordenador (GROK BOT)']);
   wf.add('Iniciar rodada', 'n8n-nodes-base.manualTrigger', 1, {}, [0, 300]);
   code(wf, '⚙️ Configuração', C.CONFIG_PADRAO, [220, 300]);
   // Estado entre rodadas: <pasta_saida>\<slug>\estado.json (se não existir, começa vazio)
   code(wf, 'Arquivo de estado', C.COORD_ARQUIVO_ESTADO, [220, 520]);
   wf.add('Estado salvo · ler', 'n8n-nodes-base.readWriteFile', 1, { operation: 'read', fileSelector: '={{ $json.arquivo_estado }}', options: {} }, [440, 520], { onError: 'continueRegularOutput', alwaysOutputData: true });
   wf.add('Estado salvo · extrair', 'n8n-nodes-base.extractFromFile', 1, { operation: 'fromJson', binaryPropertyName: 'data', options: {} }, [660, 520], { onError: 'continueRegularOutput', alwaysOutputData: true });
-  grokModel(wf, 'Grok (xAI)', [920, 560]);
+  museModel(wf, 'Muse (modelo)', [920, 560]);
   agente(wf, 'Coordenador · plano', COORDENADOR_PLANO, "{{ 'CONFIGURAÇÃO DA RODADA:\\n' + JSON.stringify($('⚙️ Configuração').first().json) }}", [880, 300], 'continueRegularOutput');
-  wf.link('Grok (xAI)', 'Coordenador · plano', 0, 'ai_languageModel');
+  wf.link('Muse (modelo)', 'Coordenador · plano', 0, 'ai_languageModel');
   code(wf, 'Estado inicial', C.COORD_ESTADO_INICIAL, [1100, 300]);
   wf.link('Iniciar rodada', '⚙️ Configuração'); wf.link('⚙️ Configuração', 'Arquivo de estado'); wf.link('Arquivo de estado', 'Estado salvo · ler');
   wf.link('Estado salvo · ler', 'Estado salvo · extrair'); wf.link('Estado salvo · extrair', 'Coordenador · plano'); wf.link('Coordenador · plano', 'Estado inicial');
-  sticky(wf, 'Como usar', `## Time Direct Response — Coordenador (GROK BOT)\n1. Cole as chaves nas credenciais **DR · xAI Grok**, **DR · Meta (token de sistema)**, **DR · Hotmart** e (opcional) **DR · Netlify**.\n2. Edite **⚙️ Configuração** (país, oferta, IDs, aprovações). As decisões do produto são opcionais: vazias viram marcador e o Revisor segura a página.\n3. Clique em **Execute workflow**.\n\nCada etapa chama um sub-workflow: integração → GROK BOT orienta → agente → verificações → GROK BOT supervisiona. Se uma etapa não for aprovada, o fluxo para e o relatório numerado diz o que falta.\n\n**Campanhas: sempre PAUSADAS.** Nada é ativado por este fluxo.`, [-60, -60], 640, 320, 4);
+  sticky(wf, 'Como usar', `## Time Direct Response — Coordenador manual\nO dia a dia roda pela **Muse no WhatsApp** (workflows 10 e 11). Este coordenador roda todas as etapas de uma vez, sem aprovação pelo WhatsApp.\n1. Cole as chaves nas credenciais **DR · Meta Muse**, **DR · Meta (token de sistema)**, **DR · Hotmart** e (opcional) **DR · Netlify**.\n2. Edite **⚙️ Configuração** (país, oferta, IDs, aprovações). As decisões do produto são opcionais: vazias viram marcador e o Revisor segura a página.\n3. Clique em **Execute workflow**.\n\nCada etapa chama um sub-workflow: integração → Muse orienta → agente → verificações → Muse supervisiona. Se uma etapa não for aprovada, o fluxo para e o relatório numerado diz o que falta.\n\n**Campanhas: sempre PAUSADAS.** Nada é ativado por este fluxo.`, [-60, -60], 640, 320, 4);
 
   let prev = 'Estado inicial', x = 1340;
   const falsos = [];
@@ -419,11 +448,11 @@ function wfCoordenador(ids) {
   code(wf, 'Prazos e resumo', C.COORD_PRAZOS, [x, 600]);
   for (const g of falsos) wf.link(g, 'Prazos e resumo', 1);
   wf.link(prev, 'Prazos e resumo', 0);
-  grokModel(wf, 'Grok (xAI) relatório', [x + 260, 860]);
+  museModel(wf, 'Muse (modelo) relatório', [x + 260, 860]);
   agente(wf, 'Coordenador · relatório', COORDENADOR_RELATORIO,
     "{{ 'PRAZOS E STATUS:\\n' + JSON.stringify($json.prazos) + '\\n\\nRESUMO POR ETAPA:\\n' + JSON.stringify($json.resumo).slice(0, 30000) + '\\n\\nPLANO DO INÍCIO DA RODADA:\\n' + ($json.estado.plano_do_coordenador || '') }}",
     [x + 220, 600], 'continueRegularOutput');
-  wf.link('Grok (xAI) relatório', 'Coordenador · relatório', 0, 'ai_languageModel');
+  wf.link('Muse (modelo) relatório', 'Coordenador · relatório', 0, 'ai_languageModel');
   wf.link('Prazos e resumo', 'Coordenador · relatório');
   code(wf, 'Progresso (lista numerada)', C.COORD_PROGRESSO, [x + 520, 600]);
   wf.link('Coordenador · relatório', 'Progresso (lista numerada)');
@@ -453,10 +482,90 @@ function wfErros() {
   return wf;
 }
 
+// ---------- Muse no WhatsApp (10, 11, 12) ----------
+// Lê um JSON do disco: "<base> · ler" -> "<base> · extrair" (arquivo que não existe vira item com erro, tratado no código)
+function lerJson(wf, ler, extrair, arquivoExpr, pos) {
+  wf.add(ler, 'n8n-nodes-base.readWriteFile', 1, { operation: 'read', fileSelector: '=' + arquivoExpr, options: {} }, pos, { onError: 'continueRegularOutput', alwaysOutputData: true });
+  wf.add(extrair, 'n8n-nodes-base.extractFromFile', 1, { operation: 'fromJson', binaryPropertyName: 'data', options: {} }, [pos[0] + 220, pos[1]], { onError: 'continueRegularOutput', alwaysOutputData: true });
+  wf.link(ler, extrair);
+}
+
+// 12: grava config/estado/muse/conversas e manda as mensagens (a Muse escreve, o código põe botões e versão)
+function wfMuseEnviar() {
+  const wf = new WF(PREFIXO + '12 Muse · enviar e salvar');
+  wf.add('Entrada', 'n8n-nodes-base.executeWorkflowTrigger', 1.1, { inputSource: 'passthrough' }, [0, 300]);
+  code(wf, 'Arquivos → salvar', M.MUSE_SALVAR, [220, 100]);
+  wf.add('Texto → arquivo', 'n8n-nodes-base.convertToFile', 1.1, { operation: 'toText', sourceProperty: 'texto', options: { fileName: 'muse.json' } }, [440, 100]);
+  wf.add('Gravar arquivo', 'n8n-nodes-base.readWriteFile', 1, { operation: 'write', fileName: "={{ $('Arquivos → salvar').item.json.arquivo }}", dataPropertyName: 'data', options: {} }, [660, 100], { onError: 'continueRegularOutput' });
+  wf.link('Entrada', 'Arquivos → salvar'); wf.link('Arquivos → salvar', 'Texto → arquivo'); wf.link('Texto → arquivo', 'Gravar arquivo');
+  code(wf, 'Mensagens → itens', M.MUSE_MENSAGENS, [220, 400]);
+  agente(wf, 'Muse · escrever', MUSE_MENSAGEM, '{{ $json.pedido }}', [440, 400], 'continueRegularOutput');
+  museModel(wf, 'Muse (modelo)', [480, 640]);
+  wf.link('Muse (modelo)', 'Muse · escrever', 0, 'ai_languageModel');
+  code(wf, 'Montar envio', M.MUSE_ENVIO, [740, 400]);
+  http(wf, 'WhatsApp · enviar', [960, 400], { method: 'POST', url: '{{ $json.url }}', cred: 'whatsapp', bodyJson: '{{ JSON.stringify($json.body) }}', full: true });
+  code(wf, 'Conferir envio', M.MUSE_CONFERIR_ENVIO, [1180, 400]);
+  http(wf, 'WhatsApp · modelo (24h)', [1400, 400], { method: 'POST', url: '{{ $json.url }}', cred: 'whatsapp', bodyJson: '{{ JSON.stringify($json.body) }}', full: true });
+  wf.link('Entrada', 'Mensagens → itens'); wf.link('Mensagens → itens', 'Muse · escrever'); wf.link('Muse · escrever', 'Montar envio');
+  wf.link('Montar envio', 'WhatsApp · enviar'); wf.link('WhatsApp · enviar', 'Conferir envio'); wf.link('Conferir envio', 'WhatsApp · modelo (24h)');
+  sticky(wf, 'Sobre o envio', '## 12 Muse · enviar e salvar\nGrava `config.json`, `estado.json`, `muse.json` e `muse-conversas.json`, e manda as mensagens no WhatsApp.\nA Muse só reescreve o texto de briefings e entregas; avisos e falhas saem exatamente como o código montou. Botões e versão são postos pelo código.\nSe a pessoa não escreveu nas últimas 24 h, a Meta recusa (erro 131047) e vai o modelo **muse_etapa_pronta**, que pede para a pessoa responder "pendentes".', [-40, -260], 560, 220, 4);
+  return wf;
+}
+
+// 11: aplica o evento (botão, ajuste, comando), roda a etapa liberada e manda o resultado ao dono
+function wfMuseMotor(ids, idEnviar) {
+  const wf = new WF(PREFIXO + '11 Muse · motor');
+  wf.add('Entrada', 'n8n-nodes-base.executeWorkflowTrigger', 1.1, { inputSource: 'passthrough' }, [0, 300]);
+  code(wf, 'Arquivos da Muse', M.MUSE_ARQUIVOS, [220, 300]);
+  const arq = k => "{{ $('Arquivos da Muse').first().json." + k + " }}";
+  lerJson(wf, 'Config · ler', 'Config · extrair', arq('config'), [440, 300]);
+  lerJson(wf, 'Estado · ler', 'Estado · extrair', arq('estado'), [880, 300]);
+  lerJson(wf, 'Muse · ler', 'Muse · extrair', arq('muse'), [1320, 300]);
+  lerJson(wf, 'Conversas · ler', 'Conversas · extrair', arq('conversas'), [1760, 300]);
+  wf.link('Entrada', 'Arquivos da Muse'); wf.link('Arquivos da Muse', 'Config · ler'); wf.link('Config · extrair', 'Estado · ler');
+  wf.link('Estado · extrair', 'Muse · ler'); wf.link('Muse · extrair', 'Conversas · ler');
+  const idsEtapas = {}; for (const [k] of ORDEM) idsEtapas[k] = ids[k];
+  code(wf, 'Decidir', M.MUSE_DECIDIR.split('__IDS__').join(JSON.stringify(idsEtapas)), [2200, 300]);
+  wf.link('Conversas · extrair', 'Decidir');
+  // alwaysOutputData: o 12 pode terminar sem item (nenhum modelo de 24 h enviado) e o fluxo precisa seguir até "Rodar etapa?"
+  const execEnviar = (nome, pos) => wf.add(nome, 'n8n-nodes-base.executeWorkflow', 1.2, { source: 'database', workflowId: { __rl: true, value: idEnviar, mode: 'id' }, options: { waitForSubWorkflow: true } }, pos, { alwaysOutputData: true });
+  execEnviar('Enviar e salvar (antes)', [2420, 300]);
+  ifTrue(wf, 'Rodar etapa?', "{{ !!$('Decidir').first().json.rodar }}", [2640, 300]);
+  code(wf, 'Entrada da etapa', M.MUSE_ENTRADA_ETAPA, [2860, 300]);
+  wf.add('Executar etapa', 'n8n-nodes-base.executeWorkflow', 1.2, { source: 'database', workflowId: { __rl: true, value: '={{ $json.workflow_id }}', mode: 'id' }, options: { waitForSubWorkflow: true } }, [3080, 300], { onError: 'continueRegularOutput', alwaysOutputData: true });
+  lerJson(wf, 'Config · reler', 'Config · reler (extrair)', arq('config'), [3300, 300]);
+  lerJson(wf, 'Estado · reler', 'Estado · reler (extrair)', arq('estado'), [3740, 300]);
+  lerJson(wf, 'Muse · reler', 'Muse · reler (extrair)', arq('muse'), [4180, 300]);
+  lerJson(wf, 'Conversas · reler', 'Conversas · reler (extrair)', arq('conversas'), [4620, 300]);
+  code(wf, 'Após etapa', M.MUSE_APOS_ETAPA, [5060, 300]);
+  execEnviar('Enviar e salvar (depois)', [5280, 300]);
+  wf.link('Decidir', 'Enviar e salvar (antes)'); wf.link('Enviar e salvar (antes)', 'Rodar etapa?');
+  wf.link('Rodar etapa?', 'Entrada da etapa', 0); wf.link('Entrada da etapa', 'Executar etapa'); wf.link('Executar etapa', 'Config · reler');
+  wf.link('Config · reler (extrair)', 'Estado · reler'); wf.link('Estado · reler (extrair)', 'Muse · reler'); wf.link('Muse · reler (extrair)', 'Conversas · reler');
+  wf.link('Conversas · reler (extrair)', 'Após etapa'); wf.link('Após etapa', 'Enviar e salvar (depois)');
+  sticky(wf, 'Como a Muse decide', '## 11 Muse · motor\n1. Lê `config.json`, `estado.json` e `muse.json` do projeto e `muse-conversas.json`.\n2. **Decidir** aplica o evento: só o dono da etapa aprova, e só a versão que está pendente. Aprovar o briefing roda a etapa; aprovar a entrega libera as seguintes (Funil e Claquete em paralelo; o Revisor roda sozinho).\n3. Manda os avisos e grava (12), roda a etapa (sub-workflows 01 a 07), relê os arquivos e manda o resultado ao dono.\n\nA Muse nunca ativa campanha: o Tráfego cria tudo PAUSADO e quem ativa é o Arthur.\n**OpenBot:** quando a API dele estiver definida, o nó **Executar etapa** passa a chamar o agente do OpenBot.', [-40, -60], 600, 300, 4);
+  return wf;
+}
+
+// 10: recebe as mensagens do WhatsApp da Muse e passa para o motor. Só os números da lista são atendidos.
+function wfMuseEntrada(idMotor) {
+  const wf = new WF(PREFIXO + '10 Muse · WhatsApp');
+  wf.add('WhatsApp · entrada', 'n8n-nodes-base.whatsAppTrigger', 1, { updates: ['messages'] }, [0, 300], { webhookId: randomUUID(), credentials: { whatsAppTriggerApi: credRef.whatsappGatilho } });
+  code(wf, '⚙️ Muse', M.MUSE_CONFIG, [220, 300]);
+  lerJson(wf, 'Conversas · ler', 'Conversas · extrair', "{{ $('⚙️ Muse').first().json.arquivo_conversas }}", [440, 300]);
+  code(wf, 'Rotear', M.MUSE_ROTEAR, [880, 300]);
+  ifTrue(wf, 'Para a Muse?', '{{ $json.ignorar !== true }}', [1100, 300]);
+  wf.add('Muse · motor', 'n8n-nodes-base.executeWorkflow', 1.2, { source: 'database', workflowId: { __rl: true, value: idMotor, mode: 'id' }, options: { waitForSubWorkflow: true } }, [1320, 300]);
+  wf.link('WhatsApp · entrada', '⚙️ Muse'); wf.link('⚙️ Muse', 'Conversas · ler'); wf.link('Conversas · extrair', 'Rotear');
+  wf.link('Rotear', 'Para a Muse?'); wf.link('Para a Muse?', 'Muse · motor', 0);
+  sticky(wf, 'Como ligar', '## 10 Muse · WhatsApp\n1. Preencha **⚙️ Muse**: os WhatsApp do Italo e do Arthur, o `phone_number_id` do número da Muse e os projetos.\n2. Credenciais **DR · WhatsApp (gatilho)** (App ID e App Secret) e **DR · WhatsApp (envio)** (token).\n3. O n8n precisa de endereço público com HTTPS (variável `WEBHOOK_URL`; ex.: Cloudflare Tunnel).\n4. Ative este workflow: o n8n registra o webhook na Meta.\n\nMande "iniciar" para a Muse no WhatsApp para começar um projeto.', [-40, -60], 560, 280, 4);
+  return wf;
+}
+
 // ---------- publicar ----------
 async function publicar(wf, existentes) {
   const corpo = wf.json();
-  const ja = existentes.find(w => w.name === wf.name);
+  const ja = existentes.find(w => w.name === wf.name) || existentes.find(w => wf.nomesAntigos.includes(w.name));
   let r;
   if (ja) { r = await api('PUT', '/workflows/' + ja.id, corpo); console.log('atualizado:', wf.name, ja.id); }
   else { r = await api('POST', '/workflows', corpo); console.log('criado:', wf.name, r.id); }
@@ -492,9 +601,23 @@ async function main() {
   const coord = wfCoordenador(ids);
   coord.errorWorkflow = idErros;
   writeFileSync(join(RAIZ, 'workflows', '00-coordenador.json'), JSON.stringify(coord.json(), null, 2));
+  // Muse: 12 (enviar e salvar) e 11 (motor) são sub-workflows publicados; o 10 (gatilho do WhatsApp) fica inativo
+  // até o Italo preencher credenciais, números e o endereço público do n8n.
+  const enviar = wfMuseEnviar(); enviar.errorWorkflow = idErros;
+  writeFileSync(join(RAIZ, 'workflows', '12-muse-enviar.json'), JSON.stringify(enviar.json(), null, 2));
+  const idEnviar = SO_JSON ? 'ID_muse_enviar' : await publicar(enviar, existentes);
+  if (!SO_JSON) await api('POST', `/workflows/${idEnviar}/activate`);
+  const motor = wfMuseMotor(ids, idEnviar); motor.errorWorkflow = idErros;
+  writeFileSync(join(RAIZ, 'workflows', '11-muse-motor.json'), JSON.stringify(motor.json(), null, 2));
+  const idMotor = SO_JSON ? 'ID_muse_motor' : await publicar(motor, existentes);
+  if (!SO_JSON) await api('POST', `/workflows/${idMotor}/activate`);
+  const entrada = wfMuseEntrada(idMotor); entrada.errorWorkflow = idErros;
+  writeFileSync(join(RAIZ, 'workflows', '10-muse-whatsapp.json'), JSON.stringify(entrada.json(), null, 2));
   if (SO_JSON) return console.log('JSON gerado em workflows/');
   ids.coordenador = await publicar(coord, existentes);
   ids.erros = idErros;
+  ids.muse_enviar = idEnviar; ids.muse_motor = idMotor;
+  ids.muse_whatsapp = await publicar(entrada, existentes);
 
   // tag "Direct Response"
   const tags = await listarTudo('/tags');

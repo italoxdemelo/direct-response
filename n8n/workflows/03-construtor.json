@@ -2,7 +2,7 @@
   "name": "Direct Response · 03 Construtor (página)",
   "nodes": [
     {
-      "id": "334a3c31-f105-40e0-85d9-4f2a9e7f85f5",
+      "id": "5a7d06ed-7129-4808-b476-f3a53c745b9d",
       "name": "Entrada",
       "type": "n8n-nodes-base.executeWorkflowTrigger",
       "typeVersion": 1.1,
@@ -15,7 +15,7 @@
       }
     },
     {
-      "id": "af58aefe-30c2-4381-bb8b-bfe0a030e34f",
+      "id": "71958efa-ec21-42ab-81a8-9d47f60f9905",
       "name": "Pré-requisitos",
       "type": "n8n-nodes-base.code",
       "typeVersion": 2,
@@ -28,7 +28,7 @@
       }
     },
     {
-      "id": "29ad358b-5fa5-48b7-90c4-20603b434319",
+      "id": "4125bb4c-027e-4145-ba07-9c628956ca21",
       "name": "Pode rodar?",
       "type": "n8n-nodes-base.if",
       "typeVersion": 2.2,
@@ -46,7 +46,7 @@
           },
           "conditions": [
             {
-              "id": "8488fbef-248b-4cdd-becc-858af8baffb9",
+              "id": "6ad14e05-3c51-4bee-b843-6dee6b03d24d",
               "leftValue": "={{ $json.ok }}",
               "rightValue": "",
               "operator": {
@@ -63,7 +63,7 @@
       }
     },
     {
-      "id": "15769fdb-b276-4d97-99b2-e8b7be49c830",
+      "id": "e735a8ab-0cf7-448f-bdbc-98c9b6513b96",
       "name": "Bloqueado / pulada",
       "type": "n8n-nodes-base.code",
       "typeVersion": 2,
@@ -76,7 +76,7 @@
       }
     },
     {
-      "id": "92241c49-6c86-420a-a2a4-e51333bcab63",
+      "id": "c98fd4ba-4b20-4d72-8514-a7c6de1a8bef",
       "name": "Sobre este agente",
       "type": "n8n-nodes-base.stickyNote",
       "typeVersion": 1,
@@ -85,14 +85,14 @@
         -40
       ],
       "parameters": {
-        "content": "## Construtor (página)\nMonta e publica a página de vendas traduzida, com o pixel do Meta e o script de UTM, e confere que o PageView dispara antes de qualquer anúncio.\n\n**Fluxo:** integração → GROK BOT orienta → Construtor trabalha → verificações por código → GROK BOT supervisiona → saída para o Coordenador.\n\nO prompt completo com as regras está no nó **Agente · Construtor** (System Message).",
+        "content": "## Construtor (página)\nMonta e publica a página de vendas traduzida, com o pixel do Meta e o script de UTM, e confere que o PageView dispara antes de qualquer anúncio.\n\n**Fluxo:** integração → Muse orienta → Construtor trabalha → verificações por código → Muse supervisiona → saída para o Coordenador.\n\nO prompt completo com as regras está no nó **Agente · Construtor** (System Message).",
         "width": 520,
         "height": 300,
         "color": 4
       }
     },
     {
-      "id": "a2f5ebba-d964-42f5-bfe0-6dc5e43e4318",
+      "id": "08027bda-ee49-47d5-8abd-8c79a719d180",
       "name": "Dados da etapa",
       "type": "n8n-nodes-base.code",
       "typeVersion": 2,
@@ -105,30 +105,34 @@
       }
     },
     {
-      "id": "26d3688e-c890-4fe3-9e75-8aa65a102b89",
-      "name": "Grok (xAI)",
-      "type": "@n8n/n8n-nodes-langchain.lmChatXAiGrok",
-      "typeVersion": 1,
+      "id": "4dbc26d1-4427-42bb-8410-afcbd9277e0c",
+      "name": "Muse (modelo)",
+      "type": "@n8n/n8n-nodes-langchain.lmChatOpenAi",
+      "typeVersion": 1.2,
       "position": [
         1220,
         560
       ],
       "parameters": {
-        "model": "grok-4",
+        "model": {
+          "__rl": true,
+          "mode": "id",
+          "value": "muse-spark-1.3"
+        },
         "options": {
           "temperature": 0.2
         }
       },
       "credentials": {
-        "xAiApi": {
-          "id": "pXsWtHnWwuFVwJnR",
-          "name": "DR · xAI Grok"
+        "openAiApi": {
+          "id": "PREENCHER",
+          "name": "DR · Meta Muse"
         }
       }
     },
     {
-      "id": "cb322358-514f-489d-8158-ebe3429ad723",
-      "name": "Grok · briefing",
+      "id": "c0885350-3a99-429c-9737-50ffddd7ff01",
+      "name": "Muse · briefing",
       "type": "@n8n/n8n-nodes-langchain.agent",
       "typeVersion": 2.2,
       "position": [
@@ -139,7 +143,7 @@
         "promptType": "define",
         "text": "={{ 'CONFIGURAÇÃO:\\n' + JSON.stringify($('Entrada').first().json.config) + '\\n\\nESTADO DO PROJETO (resumo):\\n' + JSON.stringify($('Entrada').first().json.estado || {}).slice(0, 6000) + '\\n\\nDADOS DA INTEGRAÇÃO:\\n' + JSON.stringify($('Dados da etapa').first().json).slice(0, 15000) }}",
         "options": {
-          "systemMessage": "Você é o GROK BOT, supervisor do time Direct Response. Nesta etapa (página de vendas, pixel e UTM) você orienta o agente Construtor (página) antes de ele trabalhar.\nPapel do agente: Monta e publica a página de vendas traduzida, com o pixel do Meta e o script de UTM, e confere que o PageView dispara antes de qualquer anúncio.\n\nCom base na configuração, no estado do projeto e nos dados da integração, escreva um briefing curto e objetivo para o agente: o que fazer agora, o que observar nos dados, o que é proibido nesta etapa e o critério de pronto. Aponte dados que estão faltando ou não verificados.\n\nRegras que valem para todo o time Direct Response:\n- Nunca inventar dados, números, datas, contagens de anúncios, depoimentos, preços ou prova social. O que não estiver verificado nos dados recebidos deve ser marcado como \"não verificado\".\n- Sem prova social falsa. Sem preço riscado (\"de X por Y\") que nunca foi praticado.\n- Respeitar as políticas de anúncios da Meta, em especial saúde: sem promessa de resultado físico ou de cura, sem antes/depois, sem afirmar atributos pessoais do leitor.\n- Campanhas sobem sempre PAUSADAS. Ninguém do time ativa campanha; quem ativa é o dono da conta.\n- Preço e copy só são publicados com aprovação explícita do dono (campos copy_aprovada e preco_aprovado da configuração).\n- Fale sempre em português do Brasil com o dono do projeto. O conteúdo para o público final sai no idioma do país de destino.\n\nResponda em português, em no máximo 12 linhas numeradas.",
+          "systemMessage": "Você é a MUSE, supervisora do time Direct Response. Nesta etapa (página de vendas, pixel e UTM) você orienta o agente Construtor (página) antes de ele trabalhar.\nPapel do agente: Monta e publica a página de vendas traduzida, com o pixel do Meta e o script de UTM, e confere que o PageView dispara antes de qualquer anúncio.\n\nCom base na configuração, no estado do projeto e nos dados da integração, escreva um briefing curto e objetivo para o agente: o que fazer agora, o que observar nos dados, o que é proibido nesta etapa e o critério de pronto. Aponte dados que estão faltando ou não verificados.\n\nRegras que valem para todo o time Direct Response:\n- Nunca inventar dados, números, datas, contagens de anúncios, depoimentos, preços ou prova social. O que não estiver verificado nos dados recebidos deve ser marcado como \"não verificado\".\n- Sem prova social falsa. Sem preço riscado (\"de X por Y\") que nunca foi praticado.\n- Respeitar as políticas de anúncios da Meta, em especial saúde: sem promessa de resultado físico ou de cura, sem antes/depois, sem afirmar atributos pessoais do leitor.\n- Campanhas sobem sempre PAUSADAS. Ninguém do time ativa campanha; quem ativa é o dono da conta.\n- Preço e copy só são publicados com aprovação explícita do dono (campos copy_aprovada e preco_aprovado da configuração).\n- Fale sempre em português do Brasil com o dono do projeto. O conteúdo para o público final sai no idioma do país de destino.\n\nResponda em português, em no máximo 12 linhas numeradas.",
           "maxIterations": 4
         }
       },
@@ -149,7 +153,7 @@
       "onError": "continueErrorOutput"
     },
     {
-      "id": "80c4a5ee-fa79-4482-ac54-a6d45e5473ab",
+      "id": "e05554f0-a4a6-460b-a1ad-0edb6bbc7f5f",
       "name": "Agente · Construtor",
       "type": "@n8n/n8n-nodes-langchain.agent",
       "typeVersion": 2.2,
@@ -159,7 +163,7 @@
       ],
       "parameters": {
         "promptType": "define",
-        "text": "={{ 'BRIEFING DO GROK BOT (supervisor):\\n' + $json.output + '\\n\\nCONFIGURAÇÃO:\\n' + JSON.stringify($('Entrada').first().json.config) + '\\n\\nDADOS DA INTEGRAÇÃO:\\n' + JSON.stringify($('Dados da etapa').first().json.dados).slice(0, 40000) }}",
+        "text": "={{ 'BRIEFING DA MUSE (supervisora):\\n' + $json.output + '\\n\\nCONFIGURAÇÃO:\\n' + JSON.stringify($('Entrada').first().json.config) + '\\n\\nDADOS DA INTEGRAÇÃO:\\n' + JSON.stringify($('Dados da etapa').first().json.dados).slice(0, 40000) }}",
         "options": {
           "systemMessage": "Você é o Construtor, responsável pela página de vendas.\nMissão: transformar a copy aprovada em uma página de vendas HTML única, leve, responsiva e rápida.\n\nRegras do Construtor:\n- Use exatamente a copy aprovada que receber; não reescreva promessas nem acrescente prova social.\n- Gere um documento HTML completo (<!doctype html> ... </html>), CSS embutido, sem frameworks externos, mobile first.\n- Todo botão de compra é <a class=\"cta\" href=\"{{CHECKOUT_URL}}\">...</a>.\n- NÃO coloque o pixel do Meta nem script de UTM: eles são injetados depois por código, para garantir o ID certo.\n- Inclua <html lang=\"...\"> com o idioma do destino e <meta name=\"viewport\">.\n- Rodapé com links de política de privacidade e termos ({{URL_PRIVACIDADE}} e {{URL_TERMOS}}).\n- Acrescente, antes do rodapé, uma linha discreta de aviso (no idioma do destino), vinda de decisoes.aviso_saude se existir; se não existir, deixe [AVISO DE SAÚDE A DEFINIR] e registre em observacoes. Exemplo para o dono aprovar, em pt-PT: \"Este programa não substitui aconselhamento médico. Consulte o seu médico antes de iniciar atividade física.\"\n- Não escreva \"resultados garantidos\" nem nenhuma frase de resultado. Se a copy aprovada tiver a frase \"resultados individuais variam\", mantenha-a.\n- O banner de consentimento de cookies e o modo de consentimento do pixel NÃO são feitos por você: são injetados por código, se o dono decidir (P-15).\n\nRegras que valem para todo o time Direct Response:\n- Nunca inventar dados, números, datas, contagens de anúncios, depoimentos, preços ou prova social. O que não estiver verificado nos dados recebidos deve ser marcado como \"não verificado\".\n- Sem prova social falsa. Sem preço riscado (\"de X por Y\") que nunca foi praticado.\n- Respeitar as políticas de anúncios da Meta, em especial saúde: sem promessa de resultado físico ou de cura, sem antes/depois, sem afirmar atributos pessoais do leitor.\n- Campanhas sobem sempre PAUSADAS. Ninguém do time ativa campanha; quem ativa é o dono da conta.\n- Preço e copy só são publicados com aprovação explícita do dono (campos copy_aprovada e preco_aprovado da configuração).\n- Fale sempre em português do Brasil com o dono do projeto. O conteúdo para o público final sai no idioma do país de destino.\n\nRegras de saúde e de atributos pessoais da Meta (anúncios e páginas):\n- Nada de frases ou perguntas que afirmem ou sugiram que o leitor tem uma condição de saúde, física ou mental. Proibido: \"Tem dores nas costas?\", \"Sofre de artrose?\", \"Já tentou de tudo para a sua barriga?\". Permitido: descrever o programa e o benefício (\"Aulas de pilates suaves, em casa\").\n- Pode citar género e faixa etária de passagem (\"para mulheres com mais de 50 anos\"). Não pode dizer o que o leitor é ou sente por causa da idade (\"Aos 50 anos o seu corpo já não…\").\n- Sem promessa de cura, de tratamento ou de eliminar doença. Sem \"resultado garantido\". Sem resultado numérico num prazo fixo (\"perca 5 kg em 7 dias\"), com ou sem ressalva.\n- Sem antes e depois, sem comparar corpos, sem frases que ataquem a aparência ou partes do corpo, sem imagem de pinçar gordura.\n- Sem urgência ou escassez falsa: \"só hoje\", \"últimas vagas\", \"últimas 10 vagas\", \"acaba à meia-noite\", contagem decrescente que reinicia. Só use prazo real que o dono confirmou.\n- Sem prova social que não esteja em config.decisoes (depoimentos_verificados, numeros_confirmados). Sem nome, foto ou voz de pessoa real sem autorização registada em config.decisoes.instrutora.\n- Se tiver dúvida de que uma frase é permitida, não a escreva: coloque-a em pendencias_do_dono.\n\nResponda somente em JSON válido, sem markdown: {\"html\":\"<!doctype html>...\",\"titulo\":\"\",\"observacoes\":[]}",
           "maxIterations": 4
@@ -171,7 +175,7 @@
       "onError": "continueErrorOutput"
     },
     {
-      "id": "5116bef3-7b12-43ed-887c-c01d970c47aa",
+      "id": "848d774d-8ba1-40ad-bb41-0928b00ba543",
       "name": "Montar HTML final",
       "type": "n8n-nodes-base.code",
       "typeVersion": 2,
@@ -184,7 +188,7 @@
       }
     },
     {
-      "id": "aec10715-a441-4955-a753-7254db3eca27",
+      "id": "cedce30c-bed8-414f-a900-38f5564db380",
       "name": "HTML → arquivo",
       "type": "n8n-nodes-base.convertToFile",
       "typeVersion": 1.1,
@@ -201,7 +205,7 @@
       }
     },
     {
-      "id": "6a963b2f-c07e-4bbb-9c64-3b397c08d863",
+      "id": "f521289e-706e-4cdf-a7a9-098b923ef344",
       "name": "Gravar index.html",
       "type": "n8n-nodes-base.readWriteFile",
       "typeVersion": 1,
@@ -218,7 +222,7 @@
       "onError": "continueRegularOutput"
     },
     {
-      "id": "a46ced5a-dac0-461c-94a1-61792cc01419",
+      "id": "2c15e1a6-573a-43ca-89eb-d4e9d2811356",
       "name": "Netlify configurado?",
       "type": "n8n-nodes-base.if",
       "typeVersion": 2.2,
@@ -236,7 +240,7 @@
           },
           "conditions": [
             {
-              "id": "68aa1ec7-a10a-4c1f-a29e-a65afac2cddd",
+              "id": "8a4b486f-47e0-4dac-a676-1ce789390847",
               "leftValue": "={{ !!$('Entrada').first().json.config.netlify_site_id }}",
               "rightValue": "",
               "operator": {
@@ -253,7 +257,7 @@
       }
     },
     {
-      "id": "ee34d92d-9f75-44cd-96ee-60e8f74b5a39",
+      "id": "7b8bbb26-8795-48d7-8ef9-ddd80627cce9",
       "name": "Preparar deploy",
       "type": "n8n-nodes-base.code",
       "typeVersion": 2,
@@ -266,7 +270,7 @@
       }
     },
     {
-      "id": "5b4e1ff8-a319-419e-9615-40f2ce7ed72c",
+      "id": "f8ed4644-de68-4a26-bb88-98859609d436",
       "name": "HTML → index.html",
       "type": "n8n-nodes-base.convertToFile",
       "typeVersion": 1.1,
@@ -283,7 +287,7 @@
       }
     },
     {
-      "id": "9dc82767-f48a-4b56-9b8a-1e6419432317",
+      "id": "aceadafb-73e0-4f98-8df6-29162328e5d0",
       "name": "Compactar (zip)",
       "type": "n8n-nodes-base.compression",
       "typeVersion": 1.1,
@@ -300,7 +304,7 @@
       }
     },
     {
-      "id": "cc4c88cf-3ded-46b3-8cf3-a10f2194017b",
+      "id": "4d21b3da-3bad-4926-8537-4e0ceecbcaa7",
       "name": "Netlify · publicar",
       "type": "n8n-nodes-base.httpRequest",
       "typeVersion": 4.2,
@@ -333,13 +337,13 @@
       "alwaysOutputData": true,
       "credentials": {
         "httpHeaderAuth": {
-          "id": "epCGSYZu06OaC53T",
+          "id": "PREENCHER",
           "name": "DR · Netlify"
         }
       }
     },
     {
-      "id": "ddb50eda-1e75-4426-b535-b823675463b8",
+      "id": "aa21e0ad-54c2-46ab-b0c5-6cb147dbc7ea",
       "name": "Esperar publicação",
       "type": "n8n-nodes-base.wait",
       "typeVersion": 1.1,
@@ -352,10 +356,10 @@
         "amount": 20,
         "unit": "seconds"
       },
-      "webhookId": "6425ed00-1430-4bd7-9249-a83014ac544c"
+      "webhookId": "a7dc6a31-1eb0-4f0f-9bb5-04eb374fb2e2"
     },
     {
-      "id": "9cf3ccfa-1200-4442-b683-29ef034f2c8f",
+      "id": "8c6897cf-e1ec-4b29-8356-a7728e119b50",
       "name": "Netlify · conferir deploy",
       "type": "n8n-nodes-base.httpRequest",
       "typeVersion": 4.2,
@@ -379,13 +383,13 @@
       "waitBetweenTries": 5000,
       "credentials": {
         "httpHeaderAuth": {
-          "id": "epCGSYZu06OaC53T",
+          "id": "PREENCHER",
           "name": "DR · Netlify"
         }
       }
     },
     {
-      "id": "3b0f81b9-3bc7-413d-ab7b-60dad6af333e",
+      "id": "abf3e737-ad80-425e-97b8-e10a59e74a51",
       "name": "URL da página",
       "type": "n8n-nodes-base.code",
       "typeVersion": 2,
@@ -398,7 +402,7 @@
       }
     },
     {
-      "id": "c1cb979e-d3f3-473a-947e-49af2b439157",
+      "id": "10a744e3-dc96-4c39-ae96-4af91229f6fc",
       "name": "Página publicada · baixar",
       "type": "n8n-nodes-base.httpRequest",
       "typeVersion": 4.2,
@@ -427,7 +431,7 @@
       "waitBetweenTries": 5000
     },
     {
-      "id": "f77436fd-d6f4-4638-a8d4-e02d39c5796d",
+      "id": "5d17d7a4-fc36-411b-88c0-ce9f5c6dc73a",
       "name": "Pixel · último disparo",
       "type": "n8n-nodes-base.httpRequest",
       "typeVersion": 4.2,
@@ -454,13 +458,13 @@
       "waitBetweenTries": 5000,
       "credentials": {
         "facebookGraphApi": {
-          "id": "qS4MswIcQLVPM874",
+          "id": "PREENCHER",
           "name": "DR · Meta (token de sistema)"
         }
       }
     },
     {
-      "id": "5a6edc08-f215-4d25-b503-17e09d78445e",
+      "id": "5cd5db81-3648-443a-8286-3c40c467486e",
       "name": "Conferência do PageView",
       "type": "n8n-nodes-base.code",
       "typeVersion": 2,
@@ -473,8 +477,8 @@
       }
     },
     {
-      "id": "d7163d1e-8de1-4fcb-8a2c-6f321bf9a576",
-      "name": "Grok · supervisão",
+      "id": "7dab2cb3-a9e6-45e7-91f4-7c908b6b874e",
+      "name": "Muse · supervisão",
       "type": "@n8n/n8n-nodes-langchain.agent",
       "typeVersion": 2.2,
       "position": [
@@ -485,7 +489,7 @@
         "promptType": "define",
         "text": "={{ 'DADOS BRUTOS DA INTEGRAÇÃO:\\n' + JSON.stringify($('Dados da etapa').first().json.dados).slice(0, 20000) + '\\n\\nVERIFICAÇÕES AUTOMÁTICAS (código):\\n' + JSON.stringify(Object.assign({}, $('Dados da etapa').first().json.verificacoes, $('Conferência do PageView').first().json.verificacoes)) + '\\n\\nSAÍDA DO AGENTE:\\n' + JSON.stringify($('Conferência do PageView').first().json.saida).slice(0, 25000) }}",
         "options": {
-          "systemMessage": "Você é o GROK BOT, supervisor do time Direct Response. Nesta etapa (página de vendas, pixel e UTM) você fiscaliza a entrega do agente Construtor (página).\nPapel do agente: Monta e publica a página de vendas traduzida, com o pixel do Meta e o script de UTM, e confere que o PageView dispara antes de qualquer anúncio.\n\nVocê recebe: os dados brutos da integração, as verificações automáticas feitas por código e a saída do agente.\nVerifique: (1) se a entrega cumpre o papel; (2) se algum número, data, preço, depoimento ou prova social NÃO aparece nos dados brutos (isso é dado inventado e reprova); (3) se alguma regra do time foi quebrada; (4) se as verificações automáticas falharam.\nSe qualquer verificação automática falhou, você não pode aprovar.\n\nRegras que valem para todo o time Direct Response:\n- Nunca inventar dados, números, datas, contagens de anúncios, depoimentos, preços ou prova social. O que não estiver verificado nos dados recebidos deve ser marcado como \"não verificado\".\n- Sem prova social falsa. Sem preço riscado (\"de X por Y\") que nunca foi praticado.\n- Respeitar as políticas de anúncios da Meta, em especial saúde: sem promessa de resultado físico ou de cura, sem antes/depois, sem afirmar atributos pessoais do leitor.\n- Campanhas sobem sempre PAUSADAS. Ninguém do time ativa campanha; quem ativa é o dono da conta.\n- Preço e copy só são publicados com aprovação explícita do dono (campos copy_aprovada e preco_aprovado da configuração).\n- Fale sempre em português do Brasil com o dono do projeto. O conteúdo para o público final sai no idioma do país de destino.\n\nResponda somente em JSON válido, sem markdown:\n{\"aprovado\":false,\"nota\":0,\"problemas\":[],\"orientacao_para_o_agente\":\"\",\"proximo_passo\":\"\"}",
+          "systemMessage": "Você é a MUSE, supervisora do time Direct Response. Nesta etapa (página de vendas, pixel e UTM) você fiscaliza a entrega do agente Construtor (página).\nPapel do agente: Monta e publica a página de vendas traduzida, com o pixel do Meta e o script de UTM, e confere que o PageView dispara antes de qualquer anúncio.\n\nVocê recebe: os dados brutos da integração, as verificações automáticas feitas por código e a saída do agente.\nVerifique: (1) se a entrega cumpre o papel; (2) se algum número, data, preço, depoimento ou prova social NÃO aparece nos dados brutos (isso é dado inventado e reprova); (3) se alguma regra do time foi quebrada; (4) se as verificações automáticas falharam.\nSe qualquer verificação automática falhou, você não pode aprovar.\n\nRegras que valem para todo o time Direct Response:\n- Nunca inventar dados, números, datas, contagens de anúncios, depoimentos, preços ou prova social. O que não estiver verificado nos dados recebidos deve ser marcado como \"não verificado\".\n- Sem prova social falsa. Sem preço riscado (\"de X por Y\") que nunca foi praticado.\n- Respeitar as políticas de anúncios da Meta, em especial saúde: sem promessa de resultado físico ou de cura, sem antes/depois, sem afirmar atributos pessoais do leitor.\n- Campanhas sobem sempre PAUSADAS. Ninguém do time ativa campanha; quem ativa é o dono da conta.\n- Preço e copy só são publicados com aprovação explícita do dono (campos copy_aprovada e preco_aprovado da configuração).\n- Fale sempre em português do Brasil com o dono do projeto. O conteúdo para o público final sai no idioma do país de destino.\n\nResponda somente em JSON válido, sem markdown:\n{\"aprovado\":false,\"nota\":0,\"problemas\":[],\"orientacao_para_o_agente\":\"\",\"proximo_passo\":\"\"}",
           "maxIterations": 4
         }
       },
@@ -495,29 +499,33 @@
       "onError": "continueErrorOutput"
     },
     {
-      "id": "32ef02bf-2476-4e40-ae82-c3ae1ad243f8",
-      "name": "Grok (xAI) supervisor",
-      "type": "@n8n/n8n-nodes-langchain.lmChatXAiGrok",
-      "typeVersion": 1,
+      "id": "1d30afbd-c51e-4bc7-86aa-faa81251e677",
+      "name": "Muse (modelo) supervisor",
+      "type": "@n8n/n8n-nodes-langchain.lmChatOpenAi",
+      "typeVersion": 1.2,
       "position": [
         4600,
         560
       ],
       "parameters": {
-        "model": "grok-4",
+        "model": {
+          "__rl": true,
+          "mode": "id",
+          "value": "muse-spark-1.3"
+        },
         "options": {
           "temperature": 0.2
         }
       },
       "credentials": {
-        "xAiApi": {
-          "id": "pXsWtHnWwuFVwJnR",
-          "name": "DR · xAI Grok"
+        "openAiApi": {
+          "id": "PREENCHER",
+          "name": "DR · Meta Muse"
         }
       }
     },
     {
-      "id": "51595354-e6e4-4e6d-869d-2f76f7233e59",
+      "id": "606b07e3-15f6-4701-a590-07434633cf3a",
       "name": "Saída da etapa",
       "type": "n8n-nodes-base.code",
       "typeVersion": 2,
@@ -526,11 +534,11 @@
         300
       ],
       "parameters": {
-        "jsCode": "function parseJSON(s) {\n  if (s && typeof s === 'object') return s;\n  if (typeof s !== 'string') return { erro_parse: true, bruto: s };\n  let t = s.trim().replace(/^```(?:json)?\\s*/i, '').replace(/```\\s*$/, '');\n  const a = t.indexOf('{'), b = t.lastIndexOf('}');\n  if (a >= 0 && b > a) t = t.slice(a, b + 1);\n  try { return JSON.parse(t); } catch (e) { return { erro_parse: true, bruto: s.slice(0, 4000) }; }\n}\nfunction textoDoHtml(html) {\n  return String(html || '')\n    .replace(/<script[\\s\\S]*?<\\/script>/gi, ' ')\n    .replace(/<style[\\s\\S]*?<\\/style>/gi, ' ')\n    .replace(/<br\\s*\\/?>/gi, '\\n').replace(/<\\/(p|h\\d|li|div|section)>/gi, '\\n')\n    .replace(/<[^>]+>/g, ' ').replace(/&nbsp;/g, ' ').replace(/&amp;/g, '&')\n    .replace(/[ \\t]+/g, ' ').replace(/\\n\\s*\\n+/g, '\\n').trim();\n}\n// \"de € 29,90 por\", \"de 29,90 € por\" (formato de Portugal) e \"de 29,90 por\"\nconst PRECO_RISCADO = /(<s>|<del>|line-through|\\bde\\s*:?\\s*(R\\$|€|EUR|US\\$|\\$)\\s?\\d[\\d.,]*\\s*(por|para|apenas|só)\\b|\\bde\\s*:?\\s*\\d+[.,]\\d{2}\\s*(€|EUR|euros?|R\\$|reais)?\\s*(por|para|apenas|só)\\b)/i;\nfunction hashTexto(t) {\n  // FNV-1a 32 bits: identifica a versão de uma entrega (ex.: a copy aprovada)\n  let h = 0x811c9dc5; const s = String(t);\n  for (let i = 0; i < s.length; i++) { h ^= s.charCodeAt(i); h = Math.imul(h, 0x01000193) >>> 0; }\n  return 'v' + h.toString(16).padStart(8, '0');\n}\n// Ampliada com os casos do G-06 (H-20261127-grok-05): \"Perca 10 kg\", \"perda de 10 kg\", \"Elimine 5 quilos\", \"Cure\", \"Só hoje\", \"Últimas 10 vagas\", \"antes/depois\"\nconst CLAIMS_SAUDE = /(antes\\s*(e|\\/)\\s*depois|\\b(perd(a|e|er)|perca|elimin(e|a|ar)|emagre[cç](a|e|er))\\s+(de\\s+)?(até\\s+)?\\d+([.,]\\d+)?\\s*(kg|quilos)|\\bemagre[cç]a\\s+\\d|\\bcur(a|ar|ado|ada|e|em)\\b|resultado\\s+garantido|últimas\\s+(\\d+\\s+)?vagas|\\bsó\\s+hoje\\b)/i;\n// Marcadores que não podem sobrar na página publicada\nconst MARCADOR_PENDENTE = /\\[[A-ZÇÃÕÁÉÍÓÚÊÂÔ][A-ZÇÃÕÁÉÍÓÚÊÂÔ \\-]{2,}\\]|\\{\\{[^}]+\\}\\}/;\n\nconst ETAPA = 'construtor';\nconst sup = parseJSON($json.output);\nconst dados = $('Dados da etapa').first().json;\nconst pos = $('Conferência do PageView').first().json;\nconst verificacoes = Object.assign({}, dados.verificacoes || {}, pos.verificacoes || {});\nconst falhas = Object.entries(verificacoes).filter(([k, v]) => v !== true).map(([k]) => k);\nconst aprovadoAgente = pos.saida && pos.saida.aprovado === false ? false : true; // o Revisor tem voto próprio\nconst aprovado = sup.aprovado === true && falhas.length === 0 && aprovadoAgente;\nreturn [{ json: {\n  etapa: ETAPA, agente: 'Construtor',\n  aprovado, seguir: aprovado, pulada: false, bloqueado: false,\n  falhas_automaticas: falhas, verificacoes, avisos: Object.assign({}, dados.avisos || {}, pos.avisos || {}),\n  briefing_grok: $('Grok · briefing').first().json.output,\n  saida: pos.saida, saida_hash: hashTexto(JSON.stringify(pos.saida || {})), supervisor: sup, em: new Date().toISOString()\n} }];"
+        "jsCode": "function parseJSON(s) {\n  if (s && typeof s === 'object') return s;\n  if (typeof s !== 'string') return { erro_parse: true, bruto: s };\n  let t = s.trim().replace(/^```(?:json)?\\s*/i, '').replace(/```\\s*$/, '');\n  const a = t.indexOf('{'), b = t.lastIndexOf('}');\n  if (a >= 0 && b > a) t = t.slice(a, b + 1);\n  try { return JSON.parse(t); } catch (e) { return { erro_parse: true, bruto: s.slice(0, 4000) }; }\n}\nfunction textoDoHtml(html) {\n  return String(html || '')\n    .replace(/<script[\\s\\S]*?<\\/script>/gi, ' ')\n    .replace(/<style[\\s\\S]*?<\\/style>/gi, ' ')\n    .replace(/<br\\s*\\/?>/gi, '\\n').replace(/<\\/(p|h\\d|li|div|section)>/gi, '\\n')\n    .replace(/<[^>]+>/g, ' ').replace(/&nbsp;/g, ' ').replace(/&amp;/g, '&')\n    .replace(/[ \\t]+/g, ' ').replace(/\\n\\s*\\n+/g, '\\n').trim();\n}\n// \"de € 29,90 por\", \"de 29,90 € por\" (formato de Portugal) e \"de 29,90 por\"\nconst PRECO_RISCADO = /(<s>|<del>|line-through|\\bde\\s*:?\\s*(R\\$|€|EUR|US\\$|\\$)\\s?\\d[\\d.,]*\\s*(por|para|apenas|só)\\b|\\bde\\s*:?\\s*\\d+[.,]\\d{2}\\s*(€|EUR|euros?|R\\$|reais)?\\s*(por|para|apenas|só)\\b)/i;\nfunction hashTexto(t) {\n  // FNV-1a 32 bits: identifica a versão de uma entrega (ex.: a copy aprovada)\n  let h = 0x811c9dc5; const s = String(t);\n  for (let i = 0; i < s.length; i++) { h ^= s.charCodeAt(i); h = Math.imul(h, 0x01000193) >>> 0; }\n  return 'v' + h.toString(16).padStart(8, '0');\n}\n// Ampliada com os casos do G-06 (H-20261127-grok-05): \"Perca 10 kg\", \"perda de 10 kg\", \"Elimine 5 quilos\", \"Cure\", \"Só hoje\", \"Últimas 10 vagas\", \"antes/depois\"\nconst CLAIMS_SAUDE = /(antes\\s*(e|\\/)\\s*depois|\\b(perd(a|e|er)|perca|elimin(e|a|ar)|emagre[cç](a|e|er))\\s+(de\\s+)?(até\\s+)?\\d+([.,]\\d+)?\\s*(kg|quilos)|\\bemagre[cç]a\\s+\\d|\\bcur(a|ar|ado|ada|e|em)\\b|resultado\\s+garantido|últimas\\s+(\\d+\\s+)?vagas|\\bsó\\s+hoje\\b)/i;\n// Marcadores que não podem sobrar na página publicada\nconst MARCADOR_PENDENTE = /\\[[A-ZÇÃÕÁÉÍÓÚÊÂÔ][A-ZÇÃÕÁÉÍÓÚÊÂÔ \\-]{2,}\\]|\\{\\{[^}]+\\}\\}/;\n\nconst ETAPA = 'construtor';\nconst sup = parseJSON($json.output);\nconst dados = $('Dados da etapa').first().json;\nconst pos = $('Conferência do PageView').first().json;\nconst verificacoes = Object.assign({}, dados.verificacoes || {}, pos.verificacoes || {});\nconst falhas = Object.entries(verificacoes).filter(([k, v]) => v !== true).map(([k]) => k);\nconst aprovadoAgente = pos.saida && pos.saida.aprovado === false ? false : true; // o Revisor tem voto próprio\nconst aprovado = sup.aprovado === true && falhas.length === 0 && aprovadoAgente;\nreturn [{ json: {\n  etapa: ETAPA, agente: 'Construtor',\n  aprovado, seguir: aprovado, pulada: false, bloqueado: false,\n  falhas_automaticas: falhas, verificacoes, avisos: Object.assign({}, dados.avisos || {}, pos.avisos || {}),\n  briefing_muse: $('Muse · briefing').first().json.output,\n  saida: pos.saida, saida_hash: hashTexto(JSON.stringify(pos.saida || {})), supervisor: sup, em: new Date().toISOString()\n} }];"
       }
     },
     {
-      "id": "f74e891d-6fe3-4318-b21e-9cd41367b9bf",
+      "id": "f32768ad-235f-4122-8e6b-d45cb7aff639",
       "name": "Falha do modelo",
       "type": "n8n-nodes-base.code",
       "typeVersion": 2,
@@ -539,7 +547,7 @@
         600
       ],
       "parameters": {
-        "jsCode": "const ETAPA = 'construtor';\nconst e = $json.error || {};\nconst msg = String((e && (e.message || e.description)) || (typeof e === 'string' ? e : '') || 'erro desconhecido').slice(0, 500);\nreturn [{ json: {\n  etapa: ETAPA, agente: 'Construtor',\n  aprovado: false, seguir: false, pulada: false, bloqueado: false,\n  motivo: 'falha do modelo (Grok/xAI) depois de 3 tentativas: ' + msg,\n  falhas_automaticas: ['modelo_respondeu'], verificacoes: { modelo_respondeu: false },\n  em: new Date().toISOString()\n} }];"
+        "jsCode": "const ETAPA = 'construtor';\nconst e = $json.error || {};\nconst msg = String((e && (e.message || e.description)) || (typeof e === 'string' ? e : '') || 'erro desconhecido').slice(0, 500);\nreturn [{ json: {\n  etapa: ETAPA, agente: 'Construtor',\n  aprovado: false, seguir: false, pulada: false, bloqueado: false,\n  motivo: 'falha do modelo (Muse/Meta) depois de 3 tentativas: ' + msg,\n  falhas_automaticas: ['modelo_respondeu'], verificacoes: { modelo_respondeu: false },\n  em: new Date().toISOString()\n} }];"
       }
     }
   ],
@@ -588,14 +596,14 @@
       "main": [
         [
           {
-            "node": "Grok · briefing",
+            "node": "Muse · briefing",
             "type": "main",
             "index": 0
           }
         ]
       ]
     },
-    "Grok · briefing": {
+    "Muse · briefing": {
       "main": [
         [
           {
@@ -613,11 +621,11 @@
         ]
       ]
     },
-    "Grok (xAI)": {
+    "Muse (modelo)": {
       "ai_languageModel": [
         [
           {
-            "node": "Grok · briefing",
+            "node": "Muse · briefing",
             "type": "ai_languageModel",
             "index": 0
           },
@@ -797,11 +805,11 @@
         ]
       ]
     },
-    "Grok (xAI) supervisor": {
+    "Muse (modelo) supervisor": {
       "ai_languageModel": [
         [
           {
-            "node": "Grok · supervisão",
+            "node": "Muse · supervisão",
             "type": "ai_languageModel",
             "index": 0
           }
@@ -812,14 +820,14 @@
       "main": [
         [
           {
-            "node": "Grok · supervisão",
+            "node": "Muse · supervisão",
             "type": "main",
             "index": 0
           }
         ]
       ]
     },
-    "Grok · supervisão": {
+    "Muse · supervisão": {
       "main": [
         [
           {
@@ -842,6 +850,6 @@
     "executionOrder": "v1",
     "saveManualExecutions": true,
     "callerPolicy": "workflowsFromSameOwner",
-    "errorWorkflow": "rUNQVY24WtvxDK5l"
+    "errorWorkflow": "ID_erros"
   }
 }

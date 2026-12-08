@@ -1,8 +1,8 @@
 {
-  "name": "Direct Response · 00 Coordenador (GROK BOT)",
+  "name": "Direct Response · 00 Coordenador (manual)",
   "nodes": [
     {
-      "id": "b03f7ab7-bc29-4d89-aacf-7826d0962fb1",
+      "id": "4fc9b3a6-44a4-4d2d-a38d-500d4da4cde0",
       "name": "Iniciar rodada",
       "type": "n8n-nodes-base.manualTrigger",
       "typeVersion": 1,
@@ -13,7 +13,7 @@
       "parameters": {}
     },
     {
-      "id": "6613531a-602d-4cb1-a520-1a7b83a4f1a5",
+      "id": "bd1554a7-bb7d-4ec9-8697-2a2474b1b710",
       "name": "⚙️ Configuração",
       "type": "n8n-nodes-base.code",
       "typeVersion": 2,
@@ -22,11 +22,11 @@
         300
       ],
       "parameters": {
-        "jsCode": "// ⚙️ CONFIGURAÇÃO DA RODADA — edite aqui e clique em \"Execute workflow\".\n// Campos vazios bloqueiam as etapas que dependem deles (o relatório diz o que falta).\nreturn [{ json: {\n  // País de destino (ISO-2). O projeto começou por Portugal; troque se quiser outro país.\n  pais_origem: 'BR',\n  pais_destino: 'PT',\n  nome_pais: 'Portugal',\n  idioma: 'pt-PT',\n  moeda: 'EUR',\n\n  // Etapas que rodam nesta rodada (tire as que não quer repetir).\n  etapas_ativas: ['radar', 'headline', 'construtor', 'funil', 'claquete', 'revisor', 'trafego'],\n\n  // RADAR — termos para buscar concorrência no destino e ofertas candidatas do Brasil.\n  // A API da Meta não devolve anúncios comerciais do Brasil: os números BR vêm dos prints (senão ficam \"não verificado\").\n  termos_busca: ['desafio pilates', 'pilates em casa', 'pilates mulheres 50'],\n  ofertas_br: [\n    { nome: 'Desafio Pilates em Casa 50+', page_id_br: '2016271568674266', url_pagina: 'https://pilates.laystrancoso.com/', preco_br: 'R$ 29,90',\n      anuncios_ativos_br: null, anuncio_mais_antigo_br: null, print_br: null }\n  ],\n\n  // HEADLINE KILLER — oferta escolhida pelo dono.\n  oferta_escolhida: { nome: 'Desafio Pilates em Casa 50+', slug: 'pilates50-pt', url_pagina_original: 'https://pilates.laystrancoso.com/' },\n\n  // Decisões do produto: ENTRADAS OPCIONAIS. O fluxo roda com tudo vazio; campo vazio vira marcador na página\n  // (ex.: [GARANTIA A DEFINIR PELO PRODUTOR]) e o Revisor segura a página até ele ser preenchido. Nada é inventado.\n  decisoes: {\n    formato: '',\n    garantia: { dias: null, texto_aprovado: '', renuncia_14_dias: null },\n    instrutora: { assina: '', nome_autorizado: '', autorizacao_por_escrito: false },\n    depoimentos_verificados: [],   // { texto, nome, autorizacao }\n    numeros_confirmados: [],       // { frase, prova }\n    bumps: [],                     // { nome, preco, entregavel }\n    upsell: null,                  // { nome, preco, entregavel }\n    aviso_saude: '',\n    ortografia: ''\n  },\n\n  // Aprovações do dono (só você muda isto).\n  copy_aprovada: false,      // libera Construtor e Claquete (junto com copy_aprovada_hash)\n  copy_aprovada_hash: '',    // versão aprovada da copy (ex.: 'v1a2b3c4d', sai no relatório). Congela a copy: o Headline Killer não gera de novo\n  preco_aprovado: '',        // ex.: '14,90 €' — libera o Funil (conferido contra a oferta principal na Hotmart)\n  entregaveis_confirmados: [],\n  criativos_aprovados: false,     // libera o Tráfego (junto com criativos_aprovados_hash)\n  criativos_aprovados_hash: '',   // versão aprovada das imagens (sai no relatório). Congela os criativos: a Claquete não gera de novo\n\n  // CONSTRUTOR / PIXEL\n  pixel_id: '',\n  pasta_saida: 'C:\\\\Users\\\\italo\\\\Downloads\\\\claude\\\\canal-dark-n8n\\\\data\\\\direct-response',\n  netlify_site_id: '',       // preenchido = o fluxo publica a página no Netlify sozinho (credencial DR · Netlify)\n  url_pagina_publicada: '',  // vazio + Netlify = usa o endereço do Netlify; preencha se usar domínio próprio\n  url_privacidade: '',\n  url_termos: '',\n\n  // FUNIL (Hotmart)\n  hotmart_product_id: '',\n  hotmart_checkout_url: '',\n\n  // TRÁFEGO (Meta Ads) — campanhas sempre PAUSADAS\n  ad_account_id: '',         // formato act_1234567890\n  facebook_page_id: '',      // página do Facebook que assina os anúncios\n  dominio_conversao: '',     // opcional: domínio da página para o Meta (ex.: exemplo.pt)\n  cta_anuncio: 'LEARN_MORE', // botão do anúncio (LEARN_MORE, SHOP_NOW...)\n  campanha_nome: '',         // vazio = 'DR | <oferta> | <país>'. É pelo nome que o fluxo evita duplicar campanha\n  dsa_pagador: '',           // UE: quem paga os anúncios (P-14). Obrigatório para anunciar em Portugal\n  dsa_beneficiario: '',      // UE: quem se beneficia dos anúncios (P-14)\n  orcamento_diario_centavos: 1000,   // 10,00 na moeda da conta\n  publico: 'mulheres 50+ em Portugal',\n\n  // CLAQUETE\n  modelo_imagem: 'grok-2-image',\n\n  // Prazos por agente (AAAA-MM-DD)\n  prazos: { radar: '', headline: '', construtor: '', funil: '', claquete: '', revisor: '', trafego: '' },\n\n  graph_version: 'v26.0'      // v23.0 expirou em 2026-06-09 (G-02)\n} }];"
+        "jsCode": "// ⚙️ CONFIGURAÇÃO DA RODADA — edite aqui e clique em \"Execute workflow\".\n// Campos vazios bloqueiam as etapas que dependem deles (o relatório diz o que falta).\nreturn [{ json: {\n  // País de destino (ISO-2). O projeto começou por Portugal; troque se quiser outro país.\n  pais_origem: 'BR',\n  pais_destino: 'PT',\n  nome_pais: 'Portugal',\n  idioma: 'pt-PT',\n  moeda: 'EUR',\n\n  // Etapas que rodam nesta rodada (tire as que não quer repetir).\n  etapas_ativas: ['radar', 'headline', 'construtor', 'funil', 'claquete', 'revisor', 'trafego'],\n\n  // RADAR — termos para buscar concorrência no destino e ofertas candidatas do Brasil.\n  // A API da Meta não devolve anúncios comerciais do Brasil: os números BR vêm dos prints (senão ficam \"não verificado\").\n  termos_busca: ['desafio pilates', 'pilates em casa', 'pilates mulheres 50'],\n  ofertas_br: [\n    { nome: 'Desafio Pilates em Casa 50+', page_id_br: '2016271568674266', url_pagina: 'https://pilates.laystrancoso.com/', preco_br: 'R$ 29,90',\n      anuncios_ativos_br: null, anuncio_mais_antigo_br: null, print_br: null }\n  ],\n\n  // HEADLINE KILLER — oferta escolhida pelo dono.\n  oferta_escolhida: { nome: 'Desafio Pilates em Casa 50+', slug: 'pilates50-pt', url_pagina_original: 'https://pilates.laystrancoso.com/' },\n\n  // Decisões do produto: ENTRADAS OPCIONAIS. O fluxo roda com tudo vazio; campo vazio vira marcador na página\n  // (ex.: [GARANTIA A DEFINIR PELO PRODUTOR]) e o Revisor segura a página até ele ser preenchido. Nada é inventado.\n  decisoes: {\n    formato: '',\n    garantia: { dias: null, texto_aprovado: '', renuncia_14_dias: null },\n    instrutora: { assina: '', nome_autorizado: '', autorizacao_por_escrito: false },\n    depoimentos_verificados: [],   // { texto, nome, autorizacao }\n    numeros_confirmados: [],       // { frase, prova }\n    bumps: [],                     // { nome, preco, entregavel }\n    upsell: null,                  // { nome, preco, entregavel }\n    aviso_saude: '',\n    ortografia: ''\n  },\n\n  // Aprovações do dono (só você muda isto).\n  copy_aprovada: false,      // libera Construtor e Claquete (junto com copy_aprovada_hash)\n  copy_aprovada_hash: '',    // versão aprovada da copy (ex.: 'v1a2b3c4d', sai no relatório). Congela a copy: o Headline Killer não gera de novo\n  preco_aprovado: '',        // ex.: '14,90 €' — libera o Funil (conferido contra a oferta principal na Hotmart)\n  entregaveis_confirmados: [],\n  criativos_aprovados: false,     // libera o Tráfego (junto com criativos_aprovados_hash)\n  criativos_aprovados_hash: '',   // versão aprovada das imagens (sai no relatório). Congela os criativos: a Claquete não gera de novo\n\n  // CONSTRUTOR / PIXEL\n  pixel_id: '',\n  pasta_saida: 'C:\\\\Users\\\\italo\\\\Downloads\\\\claude\\\\canal-dark-n8n\\\\data\\\\direct-response',\n  netlify_site_id: '',       // preenchido = o fluxo publica a página no Netlify sozinho (credencial DR · Netlify)\n  url_pagina_publicada: '',  // vazio + Netlify = usa o endereço do Netlify; preencha se usar domínio próprio\n  url_privacidade: '',\n  url_termos: '',\n\n  // FUNIL (Hotmart)\n  hotmart_product_id: '',\n  hotmart_checkout_url: '',\n\n  // TRÁFEGO (Meta Ads) — campanhas sempre PAUSADAS\n  ad_account_id: '',         // formato act_1234567890\n  facebook_page_id: '',      // página do Facebook que assina os anúncios\n  dominio_conversao: '',     // opcional: domínio da página para o Meta (ex.: exemplo.pt)\n  cta_anuncio: 'LEARN_MORE', // botão do anúncio (LEARN_MORE, SHOP_NOW...)\n  campanha_nome: '',         // vazio = 'DR | <oferta> | <país>'. É pelo nome que o fluxo evita duplicar campanha\n  dsa_pagador: '',           // UE: quem paga os anúncios (P-14). Obrigatório para anunciar em Portugal\n  dsa_beneficiario: '',      // UE: quem se beneficia dos anúncios (P-14)\n  orcamento_diario_centavos: 1000,   // 10,00 na moeda da conta\n  publico: 'mulheres 50+ em Portugal',\n\n  // CLAQUETE — imagens pela Muse Image (Meta Model API); 'xai' usa a xAI como reserva\n  provedor_imagem: 'muse',\n  modelo_imagem: 'muse-image-1.0',\n  modelo_imagem_xai: 'grok-2-image',\n\n  // Prazos por agente (AAAA-MM-DD)\n  prazos: { radar: '', headline: '', construtor: '', funil: '', claquete: '', revisor: '', trafego: '' },\n\n  graph_version: 'v26.0'      // v23.0 expirou em 2026-06-09 (G-02)\n} }];"
       }
     },
     {
-      "id": "62ef6475-15ca-4b6a-ba5c-badc3f269de5",
+      "id": "d230dcdc-e7d8-4eac-b0dc-4c308d1b02cc",
       "name": "Arquivo de estado",
       "type": "n8n-nodes-base.code",
       "typeVersion": 2,
@@ -39,7 +39,7 @@
       }
     },
     {
-      "id": "cd6f0c81-b6aa-4995-8596-7fdc27e1ff36",
+      "id": "b1b68d09-963c-4692-ad0a-455e80b85bce",
       "name": "Estado salvo · ler",
       "type": "n8n-nodes-base.readWriteFile",
       "typeVersion": 1,
@@ -56,7 +56,7 @@
       "alwaysOutputData": true
     },
     {
-      "id": "16142ba6-6d60-43ad-8cd9-14cd22ce0a07",
+      "id": "e56f6044-787c-4809-ad13-9c2b9145237d",
       "name": "Estado salvo · extrair",
       "type": "n8n-nodes-base.extractFromFile",
       "typeVersion": 1,
@@ -73,29 +73,33 @@
       "alwaysOutputData": true
     },
     {
-      "id": "2f218801-5b73-4769-a5f6-3f172a853b6d",
-      "name": "Grok (xAI)",
-      "type": "@n8n/n8n-nodes-langchain.lmChatXAiGrok",
-      "typeVersion": 1,
+      "id": "7b387509-1343-426a-95bf-5c645710ef17",
+      "name": "Muse (modelo)",
+      "type": "@n8n/n8n-nodes-langchain.lmChatOpenAi",
+      "typeVersion": 1.2,
       "position": [
         920,
         560
       ],
       "parameters": {
-        "model": "grok-4",
+        "model": {
+          "__rl": true,
+          "mode": "id",
+          "value": "muse-spark-1.3"
+        },
         "options": {
           "temperature": 0.2
         }
       },
       "credentials": {
-        "xAiApi": {
-          "id": "pXsWtHnWwuFVwJnR",
-          "name": "DR · xAI Grok"
+        "openAiApi": {
+          "id": "PREENCHER",
+          "name": "DR · Meta Muse"
         }
       }
     },
     {
-      "id": "68c5be0d-5fe3-442b-ba5d-d4f2c17711a9",
+      "id": "850f59b8-efbd-4855-b74b-133ae2092cb8",
       "name": "Coordenador · plano",
       "type": "@n8n/n8n-nodes-langchain.agent",
       "typeVersion": 2.2,
@@ -107,7 +111,7 @@
         "promptType": "define",
         "text": "={{ 'CONFIGURAÇÃO DA RODADA:\\n' + JSON.stringify($('⚙️ Configuração').first().json) }}",
         "options": {
-          "systemMessage": "Você é o Coordenador do time Direct Response, apoiado pelo GROK BOT.\nO time leva ofertas low ticket de infoproduto que escalaram no Brasil para outros países.\nAgentes: 1. Radar (minerador), 2. Headline Killer (copywriter), 3. Construtor (página), 4. Funil (Hotmart), 5. Claquete (criativos), 6. Revisor, 7. Tráfego (gestor, campanhas sempre pausadas).\n\nDivida as tarefas desta rodada entre os agentes, com o prazo de cada um (use os prazos da configuração; se faltar, proponha e marque \"prazo sugerido\"), as dependências entre eles e o que depende de decisão do dono (oferta escolhida, aprovação da copy, preço).\n\nRegras que valem para todo o time Direct Response:\n- Nunca inventar dados, números, datas, contagens de anúncios, depoimentos, preços ou prova social. O que não estiver verificado nos dados recebidos deve ser marcado como \"não verificado\".\n- Sem prova social falsa. Sem preço riscado (\"de X por Y\") que nunca foi praticado.\n- Respeitar as políticas de anúncios da Meta, em especial saúde: sem promessa de resultado físico ou de cura, sem antes/depois, sem afirmar atributos pessoais do leitor.\n- Campanhas sobem sempre PAUSADAS. Ninguém do time ativa campanha; quem ativa é o dono da conta.\n- Preço e copy só são publicados com aprovação explícita do dono (campos copy_aprovada e preco_aprovado da configuração).\n- Fale sempre em português do Brasil com o dono do projeto. O conteúdo para o público final sai no idioma do país de destino.\n\nResponda em português, em lista numerada, curta.",
+          "systemMessage": "Você é o Coordenador do time Direct Response, apoiado pela MUSE.\nO time leva ofertas low ticket de infoproduto que escalaram no Brasil para outros países.\nAgentes: 1. Radar (minerador), 2. Headline Killer (copywriter), 3. Construtor (página), 4. Funil (Hotmart), 5. Claquete (criativos), 6. Revisor, 7. Tráfego (gestor, campanhas sempre pausadas).\n\nDivida as tarefas desta rodada entre os agentes, com o prazo de cada um (use os prazos da configuração; se faltar, proponha e marque \"prazo sugerido\"), as dependências entre eles e o que depende de decisão do dono (oferta escolhida, aprovação da copy, preço).\n\nRegras que valem para todo o time Direct Response:\n- Nunca inventar dados, números, datas, contagens de anúncios, depoimentos, preços ou prova social. O que não estiver verificado nos dados recebidos deve ser marcado como \"não verificado\".\n- Sem prova social falsa. Sem preço riscado (\"de X por Y\") que nunca foi praticado.\n- Respeitar as políticas de anúncios da Meta, em especial saúde: sem promessa de resultado físico ou de cura, sem antes/depois, sem afirmar atributos pessoais do leitor.\n- Campanhas sobem sempre PAUSADAS. Ninguém do time ativa campanha; quem ativa é o dono da conta.\n- Preço e copy só são publicados com aprovação explícita do dono (campos copy_aprovada e preco_aprovado da configuração).\n- Fale sempre em português do Brasil com o dono do projeto. O conteúdo para o público final sai no idioma do país de destino.\n\nResponda em português, em lista numerada, curta.",
           "maxIterations": 4
         }
       },
@@ -117,7 +121,7 @@
       "onError": "continueRegularOutput"
     },
     {
-      "id": "3a89fbcf-1285-477c-b6e9-722527ddd465",
+      "id": "d2975b38-0d6f-482d-92a8-aa7420ea12dd",
       "name": "Estado inicial",
       "type": "n8n-nodes-base.code",
       "typeVersion": 2,
@@ -130,7 +134,7 @@
       }
     },
     {
-      "id": "7b53a65f-595f-4763-bec6-5837b44096ec",
+      "id": "1faf4037-6ce7-4cee-abed-b310b3e6a466",
       "name": "Como usar",
       "type": "n8n-nodes-base.stickyNote",
       "typeVersion": 1,
@@ -139,14 +143,14 @@
         -60
       ],
       "parameters": {
-        "content": "## Time Direct Response — Coordenador (GROK BOT)\n1. Cole as chaves nas credenciais **DR · xAI Grok**, **DR · Meta (token de sistema)**, **DR · Hotmart** e (opcional) **DR · Netlify**.\n2. Edite **⚙️ Configuração** (país, oferta, IDs, aprovações). As decisões do produto são opcionais: vazias viram marcador e o Revisor segura a página.\n3. Clique em **Execute workflow**.\n\nCada etapa chama um sub-workflow: integração → GROK BOT orienta → agente → verificações → GROK BOT supervisiona. Se uma etapa não for aprovada, o fluxo para e o relatório numerado diz o que falta.\n\n**Campanhas: sempre PAUSADAS.** Nada é ativado por este fluxo.",
+        "content": "## Time Direct Response — Coordenador manual\nO dia a dia roda pela **Muse no WhatsApp** (workflows 10 e 11). Este coordenador roda todas as etapas de uma vez, sem aprovação pelo WhatsApp.\n1. Cole as chaves nas credenciais **DR · Meta Muse**, **DR · Meta (token de sistema)**, **DR · Hotmart** e (opcional) **DR · Netlify**.\n2. Edite **⚙️ Configuração** (país, oferta, IDs, aprovações). As decisões do produto são opcionais: vazias viram marcador e o Revisor segura a página.\n3. Clique em **Execute workflow**.\n\nCada etapa chama um sub-workflow: integração → Muse orienta → agente → verificações → Muse supervisiona. Se uma etapa não for aprovada, o fluxo para e o relatório numerado diz o que falta.\n\n**Campanhas: sempre PAUSADAS.** Nada é ativado por este fluxo.",
         "width": 640,
         "height": 320,
         "color": 4
       }
     },
     {
-      "id": "567e7209-7d83-47e7-ab9f-fd40cbb78497",
+      "id": "4e4a592f-814d-4859-a216-ea4ccb233292",
       "name": "01 · Radar",
       "type": "n8n-nodes-base.executeWorkflow",
       "typeVersion": 1.2,
@@ -158,7 +162,7 @@
         "source": "database",
         "workflowId": {
           "__rl": true,
-          "value": "ZEwHqbQbTRpqwbZm",
+          "value": "ID_radar",
           "mode": "id"
         },
         "options": {
@@ -167,7 +171,7 @@
       }
     },
     {
-      "id": "f80c6dff-1fab-478e-b597-ec396b74618c",
+      "id": "dbc0b048-7390-4f53-9e4d-705b38b32143",
       "name": "Estado · Radar",
       "type": "n8n-nodes-base.code",
       "typeVersion": 2,
@@ -180,7 +184,7 @@
       }
     },
     {
-      "id": "5a6dcf90-ffb4-48be-9665-75bd810fd489",
+      "id": "bea173a4-90f2-466c-8d12-a17cbea483cc",
       "name": "Radar liberou?",
       "type": "n8n-nodes-base.if",
       "typeVersion": 2.2,
@@ -198,7 +202,7 @@
           },
           "conditions": [
             {
-              "id": "89f8215b-4864-44da-9e4a-6cec21dbe946",
+              "id": "a6806310-ccd6-470f-bc43-c72fc7f2a3e1",
               "leftValue": "={{ $json.estado['radar'].seguir }}",
               "rightValue": "",
               "operator": {
@@ -215,7 +219,7 @@
       }
     },
     {
-      "id": "26f0d811-cfe5-4581-886f-b4e040c3e091",
+      "id": "5f98c639-1372-431b-88a7-402ce927ba07",
       "name": "02 · Headline Killer",
       "type": "n8n-nodes-base.executeWorkflow",
       "typeVersion": 1.2,
@@ -227,7 +231,7 @@
         "source": "database",
         "workflowId": {
           "__rl": true,
-          "value": "HcVTPRfIrVr5pEpS",
+          "value": "ID_headline",
           "mode": "id"
         },
         "options": {
@@ -236,7 +240,7 @@
       }
     },
     {
-      "id": "9c1903bb-e977-4e42-9bc8-36c4604eb1fd",
+      "id": "ddd7c2d3-5688-47ec-81c5-d54108033c22",
       "name": "Estado · Headline Killer",
       "type": "n8n-nodes-base.code",
       "typeVersion": 2,
@@ -249,7 +253,7 @@
       }
     },
     {
-      "id": "51da996b-0aeb-4cc4-96fc-99045d268f76",
+      "id": "b2cfb553-c97c-4cbc-83a5-ff513697be12",
       "name": "Headline Killer liberou?",
       "type": "n8n-nodes-base.if",
       "typeVersion": 2.2,
@@ -267,7 +271,7 @@
           },
           "conditions": [
             {
-              "id": "ad682a66-7a3e-4324-9473-60abb98e5c60",
+              "id": "b452c350-6a5c-4e45-b375-a4a57717dba9",
               "leftValue": "={{ $json.estado['headline'].seguir }}",
               "rightValue": "",
               "operator": {
@@ -284,7 +288,7 @@
       }
     },
     {
-      "id": "d2e5aa44-3404-49d1-83fc-2b23e59c1fd7",
+      "id": "87596a67-478f-4efe-a74a-d258bc1dd8c9",
       "name": "03 · Construtor",
       "type": "n8n-nodes-base.executeWorkflow",
       "typeVersion": 1.2,
@@ -296,7 +300,7 @@
         "source": "database",
         "workflowId": {
           "__rl": true,
-          "value": "dIRHcPq6GOQjGjlf",
+          "value": "ID_construtor",
           "mode": "id"
         },
         "options": {
@@ -305,7 +309,7 @@
       }
     },
     {
-      "id": "81a521a7-c1c0-475b-8197-67e67575f0fb",
+      "id": "8eb84cf9-d087-4a9d-ad4e-4b84e869cc63",
       "name": "Estado · Construtor",
       "type": "n8n-nodes-base.code",
       "typeVersion": 2,
@@ -318,7 +322,7 @@
       }
     },
     {
-      "id": "c0fde9af-e22d-4c4f-a6fa-3d67019093b3",
+      "id": "f9bd7c04-5bb5-4c1d-a874-17a8d196e0fe",
       "name": "Construtor liberou?",
       "type": "n8n-nodes-base.if",
       "typeVersion": 2.2,
@@ -336,7 +340,7 @@
           },
           "conditions": [
             {
-              "id": "61b684fc-64d7-45f6-aa8f-596bd6a7bb50",
+              "id": "5d4ad19c-62e1-4fbc-b165-c45963b3e40c",
               "leftValue": "={{ $json.estado['construtor'].seguir }}",
               "rightValue": "",
               "operator": {
@@ -353,7 +357,7 @@
       }
     },
     {
-      "id": "ff6f54ea-c809-4a71-ba5c-f4dbcf4d53dc",
+      "id": "fdb004e2-56e4-433c-95dd-9dba5d394bb7",
       "name": "04 · Funil",
       "type": "n8n-nodes-base.executeWorkflow",
       "typeVersion": 1.2,
@@ -365,7 +369,7 @@
         "source": "database",
         "workflowId": {
           "__rl": true,
-          "value": "4ZrBWdTNmlj5cnez",
+          "value": "ID_funil",
           "mode": "id"
         },
         "options": {
@@ -374,7 +378,7 @@
       }
     },
     {
-      "id": "307fdd08-effc-4f92-9f3f-ea0fb15ea8ec",
+      "id": "8234c242-ab5c-45aa-afe1-175705b2816a",
       "name": "Estado · Funil",
       "type": "n8n-nodes-base.code",
       "typeVersion": 2,
@@ -387,7 +391,7 @@
       }
     },
     {
-      "id": "dfd3f76a-3cc3-454e-9c91-cf222c8fcbc1",
+      "id": "c68548b6-4582-4682-9939-cc435de1481e",
       "name": "Funil liberou?",
       "type": "n8n-nodes-base.if",
       "typeVersion": 2.2,
@@ -405,7 +409,7 @@
           },
           "conditions": [
             {
-              "id": "a4c8f3c2-be27-4372-9ba3-fb911a17375c",
+              "id": "9b98e59f-a9dd-44fc-8bdd-063901941c01",
               "leftValue": "={{ $json.estado['funil'].seguir }}",
               "rightValue": "",
               "operator": {
@@ -422,7 +426,7 @@
       }
     },
     {
-      "id": "c1c56409-4b64-4ee5-8ccc-4081d31b7b9c",
+      "id": "2cb99f74-1418-4a3c-9d4e-fc4c5713907a",
       "name": "05 · Claquete",
       "type": "n8n-nodes-base.executeWorkflow",
       "typeVersion": 1.2,
@@ -434,7 +438,7 @@
         "source": "database",
         "workflowId": {
           "__rl": true,
-          "value": "b0Mtxcsxf2hZPAQZ",
+          "value": "ID_claquete",
           "mode": "id"
         },
         "options": {
@@ -443,7 +447,7 @@
       }
     },
     {
-      "id": "1e43b986-1cb8-4759-bbe5-9de610e979b0",
+      "id": "dde339af-5000-49ee-a98f-6de4e92cca5b",
       "name": "Estado · Claquete",
       "type": "n8n-nodes-base.code",
       "typeVersion": 2,
@@ -456,7 +460,7 @@
       }
     },
     {
-      "id": "91080a2a-dc4a-4e9a-98fb-01d4126896dd",
+      "id": "f249b011-9663-4e64-965c-1e857bcdc3c7",
       "name": "Claquete liberou?",
       "type": "n8n-nodes-base.if",
       "typeVersion": 2.2,
@@ -474,7 +478,7 @@
           },
           "conditions": [
             {
-              "id": "51f17a89-946b-444b-95d9-2e581fc5cc9f",
+              "id": "e607ddb0-122f-45bb-ad08-4da53230b1f8",
               "leftValue": "={{ $json.estado['claquete'].seguir }}",
               "rightValue": "",
               "operator": {
@@ -491,7 +495,7 @@
       }
     },
     {
-      "id": "55efbc4b-7419-4074-8157-3064f9933c56",
+      "id": "e4129ceb-43e1-425f-bdbc-5ded6a04b5e2",
       "name": "06 · Revisor",
       "type": "n8n-nodes-base.executeWorkflow",
       "typeVersion": 1.2,
@@ -503,7 +507,7 @@
         "source": "database",
         "workflowId": {
           "__rl": true,
-          "value": "cqkhx6Mc2PENjylp",
+          "value": "ID_revisor",
           "mode": "id"
         },
         "options": {
@@ -512,7 +516,7 @@
       }
     },
     {
-      "id": "8f5f751f-fde2-4ee8-aaff-29c90dac86d9",
+      "id": "f5fb80e0-fb16-4eaa-86ab-435441342987",
       "name": "Estado · Revisor",
       "type": "n8n-nodes-base.code",
       "typeVersion": 2,
@@ -525,7 +529,7 @@
       }
     },
     {
-      "id": "9cb6871f-c39a-4de0-8ab0-261d872d4505",
+      "id": "3106a29e-9f05-4b38-af83-eef5be0e101b",
       "name": "Revisor liberou?",
       "type": "n8n-nodes-base.if",
       "typeVersion": 2.2,
@@ -543,7 +547,7 @@
           },
           "conditions": [
             {
-              "id": "ad3fa671-2786-4765-84d6-bb915678a5e6",
+              "id": "ed340f23-a044-4c4c-9172-d887a7c78e4a",
               "leftValue": "={{ $json.estado['revisor'].seguir }}",
               "rightValue": "",
               "operator": {
@@ -560,7 +564,7 @@
       }
     },
     {
-      "id": "5c3a8b61-db46-4657-afcd-61be61439141",
+      "id": "53285cec-4365-455b-b37c-84613dbd724d",
       "name": "07 · Tráfego",
       "type": "n8n-nodes-base.executeWorkflow",
       "typeVersion": 1.2,
@@ -572,7 +576,7 @@
         "source": "database",
         "workflowId": {
           "__rl": true,
-          "value": "8nsN0jKDEmNyID9M",
+          "value": "ID_trafego",
           "mode": "id"
         },
         "options": {
@@ -581,7 +585,7 @@
       }
     },
     {
-      "id": "d2aebad2-22f4-44e1-a7ca-58995b4a5a4a",
+      "id": "ae610850-22ca-4cd5-a7d6-88565a174617",
       "name": "Estado · Tráfego",
       "type": "n8n-nodes-base.code",
       "typeVersion": 2,
@@ -594,7 +598,7 @@
       }
     },
     {
-      "id": "4a342825-c168-4e21-9f65-6c51c94b0f22",
+      "id": "cbd98fd1-76e6-4d89-b0f7-305b0cacd37f",
       "name": "Tráfego liberou?",
       "type": "n8n-nodes-base.if",
       "typeVersion": 2.2,
@@ -612,7 +616,7 @@
           },
           "conditions": [
             {
-              "id": "5ebbbb22-4db1-4f5c-bb6e-f73825e66e97",
+              "id": "a9f6280f-91c7-490d-94f4-f0804e5ce477",
               "leftValue": "={{ $json.estado['trafego'].seguir }}",
               "rightValue": "",
               "operator": {
@@ -629,7 +633,7 @@
       }
     },
     {
-      "id": "544ab2a1-5c07-4db0-b72f-da662729bd35",
+      "id": "c43b217c-fb60-447f-b52e-9f7e5c24cdc9",
       "name": "Prazos e resumo",
       "type": "n8n-nodes-base.code",
       "typeVersion": 2,
@@ -642,29 +646,33 @@
       }
     },
     {
-      "id": "da2d3f10-0a2d-4b97-a061-033a87564041",
-      "name": "Grok (xAI) relatório",
-      "type": "@n8n/n8n-nodes-langchain.lmChatXAiGrok",
-      "typeVersion": 1,
+      "id": "61907cf5-879d-46f5-9c3a-4c9e3a0218e4",
+      "name": "Muse (modelo) relatório",
+      "type": "@n8n/n8n-nodes-langchain.lmChatOpenAi",
+      "typeVersion": 1.2,
       "position": [
         6500,
         860
       ],
       "parameters": {
-        "model": "grok-4",
+        "model": {
+          "__rl": true,
+          "mode": "id",
+          "value": "muse-spark-1.3"
+        },
         "options": {
           "temperature": 0.2
         }
       },
       "credentials": {
-        "xAiApi": {
-          "id": "pXsWtHnWwuFVwJnR",
-          "name": "DR · xAI Grok"
+        "openAiApi": {
+          "id": "PREENCHER",
+          "name": "DR · Meta Muse"
         }
       }
     },
     {
-      "id": "8b105e62-59b1-4797-828e-b3b2c0323123",
+      "id": "47ad24fe-c278-406f-85b7-8b9ec5fb7983",
       "name": "Coordenador · relatório",
       "type": "@n8n/n8n-nodes-langchain.agent",
       "typeVersion": 2.2,
@@ -676,7 +684,7 @@
         "promptType": "define",
         "text": "={{ 'PRAZOS E STATUS:\\n' + JSON.stringify($json.prazos) + '\\n\\nRESUMO POR ETAPA:\\n' + JSON.stringify($json.resumo).slice(0, 30000) + '\\n\\nPLANO DO INÍCIO DA RODADA:\\n' + ($json.estado.plano_do_coordenador || '') }}",
         "options": {
-          "systemMessage": "Você é o Coordenador do time Direct Response, apoiado pelo GROK BOT.\nRecebe o estado de todas as etapas desta rodada e a lista de prazos (com os atrasados já calculados).\nEntregue ao dono o progresso em lista numerada, em português:\n1. Uma linha por agente: status (aprovado, bloqueado, não começou), o que entregou e a evidência.\n2. Prazos: quem está atrasado e o que você está cobrando.\n3. O que depende do dono agora (decisões e acessos), em ordem de prioridade.\n4. Próximo passo do time.\n\nLembre: campanhas só existem pausadas; nada foi ativado. Não invente nada que não esteja no estado.",
+          "systemMessage": "Você é o Coordenador do time Direct Response, apoiado pela MUSE.\nRecebe o estado de todas as etapas desta rodada e a lista de prazos (com os atrasados já calculados).\nEntregue ao dono o progresso em lista numerada, em português:\n1. Uma linha por agente: status (aprovado, bloqueado, não começou), o que entregou e a evidência.\n2. Prazos: quem está atrasado e o que você está cobrando.\n3. O que depende do dono agora (decisões e acessos), em ordem de prioridade.\n4. Próximo passo do time.\n\nLembre: campanhas só existem pausadas; nada foi ativado. Não invente nada que não esteja no estado.",
           "maxIterations": 4
         }
       },
@@ -686,7 +694,7 @@
       "onError": "continueRegularOutput"
     },
     {
-      "id": "10a414d6-0bae-44e3-9d43-0ec8052381cb",
+      "id": "9d25ce79-f496-420d-92b7-99f08fe0e9b1",
       "name": "Progresso (lista numerada)",
       "type": "n8n-nodes-base.code",
       "typeVersion": 2,
@@ -695,11 +703,11 @@
         600
       ],
       "parameters": {
-        "jsCode": "const p = $('Prazos e resumo').first().json;\nconst h = p.estado.headline;\nconst cq = p.estado.claquete;\nlet texto = $json.output;\nif (!texto) texto = '(relatório do modelo indisponível)\\n' + p.prazos.map(l => l.n + '. ' + l.agente + ': ' + l.status + (l.motivo ? ' (' + l.motivo + ')' : '')).join('\\n');\nif (h && h.saida_hash) texto += '\\n\\nVersão da copy: ' + h.saida_hash + (p.config.copy_aprovada_hash === h.saida_hash ? ' (é a aprovada)' : ' (para aprovar esta versão, o Arthur confere a copy e o Italo põe este código em copy_aprovada_hash e copy_aprovada: true)');\nif (cq && cq.saida_hash && cq.saida && (cq.saida.imagens_geradas || []).length) texto += '\\nVersão dos criativos: ' + cq.saida_hash + (p.config.criativos_aprovados_hash === cq.saida_hash ? ' (é a aprovada)' : ' (imagens em ' + (cq.saida.pasta || 'pasta_saida') + '; para aprovar, ponha este código em criativos_aprovados_hash e criativos_aprovados: true)');\nreturn [{ json: { progresso: texto, prazos: p.prazos, estado: p.estado } }];"
+        "jsCode": "const p = $('Prazos e resumo').first().json;\nconst h = p.estado.headline;\nconst cq = p.estado.claquete;\nlet texto = $json.output;\nif (!texto) texto = '(relatório do modelo indisponível)\\n' + p.prazos.map(l => l.n + '. ' + l.agente + ': ' + l.status + (l.motivo ? ' (' + l.motivo + ')' : '')).join('\\n');\nif (h && h.saida_hash) texto += '\\n\\nVersão da copy: ' + h.saida_hash + (p.config.copy_aprovada_hash === h.saida_hash ? ' (é a aprovada)' : ' (para aprovar esta versão, o Italo confere a copy e põe este código em copy_aprovada_hash e copy_aprovada: true, ou aprova pela Muse no WhatsApp)');\nif (cq && cq.saida_hash && cq.saida && (cq.saida.imagens_geradas || []).length) texto += '\\nVersão dos criativos: ' + cq.saida_hash + (p.config.criativos_aprovados_hash === cq.saida_hash ? ' (é a aprovada)' : ' (imagens em ' + (cq.saida.pasta || 'pasta_saida') + '; para aprovar, ponha este código em criativos_aprovados_hash e criativos_aprovados: true)');\nreturn [{ json: { progresso: texto, prazos: p.prazos, estado: p.estado } }];"
       }
     },
     {
-      "id": "edce1757-1e54-47e1-bd12-0da6b1346b97",
+      "id": "1d6b3319-6192-4b51-870e-0e71281b86c8",
       "name": "Estado → salvar",
       "type": "n8n-nodes-base.code",
       "typeVersion": 2,
@@ -712,7 +720,7 @@
       }
     },
     {
-      "id": "a1c68508-12f8-4e21-ba0e-4e2245ed3690",
+      "id": "bfa9185e-5208-43f6-bad6-da6a6a8e269d",
       "name": "Estado → arquivo",
       "type": "n8n-nodes-base.convertToFile",
       "typeVersion": 1.1,
@@ -729,7 +737,7 @@
       }
     },
     {
-      "id": "273f7c23-954f-4c9c-b94b-a4e55a22b357",
+      "id": "6df5939e-4a3a-4d08-acce-dc6300e7ed13",
       "name": "Gravar estado.json",
       "type": "n8n-nodes-base.readWriteFile",
       "typeVersion": 1,
@@ -746,7 +754,7 @@
       "onError": "continueRegularOutput"
     },
     {
-      "id": "bc3d4235-3439-4e21-815b-473fece5adf3",
+      "id": "b144e7bf-201e-4a76-b874-41ea14bfbbd2",
       "name": "Enviar no Telegram (opcional)",
       "type": "n8n-nodes-base.telegram",
       "typeVersion": 1.2,
@@ -771,7 +779,7 @@
     }
   ],
   "connections": {
-    "Grok (xAI)": {
+    "Muse (modelo)": {
       "ai_languageModel": [
         [
           {
@@ -1139,7 +1147,7 @@
         ]
       ]
     },
-    "Grok (xAI) relatório": {
+    "Muse (modelo) relatório": {
       "ai_languageModel": [
         [
           {
@@ -1215,6 +1223,6 @@
     "executionOrder": "v1",
     "saveManualExecutions": true,
     "callerPolicy": "workflowsFromSameOwner",
-    "errorWorkflow": "rUNQVY24WtvxDK5l"
+    "errorWorkflow": "ID_erros"
   }
 }

@@ -2,7 +2,7 @@
   "name": "Direct Response · 99 Erros",
   "nodes": [
     {
-      "id": "367f74cb-eaea-409e-a264-86c49cc2549d",
+      "id": "2e14455f-ce9e-46d7-b620-aa799a3277ba",
       "name": "Erro em workflow DR",
       "type": "n8n-nodes-base.errorTrigger",
       "typeVersion": 1,
@@ -13,7 +13,7 @@
       "parameters": {}
     },
     {
-      "id": "0145909a-cd20-4675-87b6-8d600192b243",
+      "id": "74324cbf-c410-4a56-89a9-7ea7fcef44f0",
       "name": "Montar alerta",
       "type": "n8n-nodes-base.code",
       "typeVersion": 2,
@@ -26,7 +26,7 @@
       }
     },
     {
-      "id": "748fe067-869a-4c0b-943e-e5d3c288cabf",
+      "id": "48fc7420-9c05-4ced-a526-00dac90440b5",
       "name": "Alerta → arquivo",
       "type": "n8n-nodes-base.convertToFile",
       "typeVersion": 1.1,
@@ -43,7 +43,7 @@
       }
     },
     {
-      "id": "dd23053a-a039-4a06-a549-5f8f2f04613e",
+      "id": "d7d4032d-78f1-4876-8431-c281d28bd4f5",
       "name": "Gravar erro no disco",
       "type": "n8n-nodes-base.readWriteFile",
       "typeVersion": 1,
@@ -60,7 +60,7 @@
       "onError": "continueRegularOutput"
     },
     {
-      "id": "3a92a9de-42d7-4ad6-9b3d-c3df81990645",
+      "id": "57835a97-82d1-4a20-aafc-9b56ce912dfb",
       "name": "Enviar alerta no Telegram (opcional)",
       "type": "n8n-nodes-base.telegram",
       "typeVersion": 1.2,
@@ -84,7 +84,7 @@
       }
     },
     {
-      "id": "40e7c61c-6794-4171-9705-3aa8ac904a39",
+      "id": "7d481278-5e4a-40d0-bc81-7839a7ea7a2d",
       "name": "Sobre os erros",
       "type": "n8n-nodes-base.stickyNote",
       "typeVersion": 1,

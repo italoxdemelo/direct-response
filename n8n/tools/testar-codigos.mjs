@@ -131,7 +131,7 @@ const hash = new Function(C.UTIL + '; return hashTexto;')();
 assert.equal(hash('abc'), hash('abc')); assert.notEqual(hash('abc'), hash('abd')); assert.match(hash('x'), /^v[0-9a-f]{8}$/);
 // Saída da etapa grava saida_hash
 const [se] = rodar(C.SAIDA.split('__POS__').join('Pós').split('__ETAPA__').join('headline').split('__AGENTE__').join('HK'),
-  { 'Dados da etapa': { verificacoes: { a: true } }, 'Pós': { saida: { x: 1 }, verificacoes: { b: true } }, 'Grok · briefing': { output: 'b' } }, { output: '{"aprovado":true}' });
+  { 'Dados da etapa': { verificacoes: { a: true } }, 'Pós': { saida: { x: 1 }, verificacoes: { b: true } }, 'Muse · briefing': { output: 'b' } }, { output: '{"aprovado":true}' });
 assert.equal(se.json.saida_hash, hash(JSON.stringify({ x: 1 }))); assert.equal(se.json.aprovado, true);
 // salvar não leva a marca de rodada anterior
 const [sv] = rodar(C.COORD_SALVAR, { 'Prazos e resumo': { estado: ce.json.estado }, 'Estado inicial': ei.json }, {});

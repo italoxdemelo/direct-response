@@ -1,0 +1,354 @@
+{
+  "name": "Direct Response · 12 Muse · enviar e salvar",
+  "nodes": [
+    {
+      "id": "e7e5034f-53fc-41bb-b2de-ee3eae13357e",
+      "name": "Entrada",
+      "type": "n8n-nodes-base.executeWorkflowTrigger",
+      "typeVersion": 1.1,
+      "position": [
+        0,
+        300
+      ],
+      "parameters": {
+        "inputSource": "passthrough"
+      }
+    },
+    {
+      "id": "832fdcd9-3c41-4cc2-ae63-c75d7d8b794a",
+      "name": "Arquivos → salvar",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        220,
+        100
+      ],
+      "parameters": {
+        "jsCode": "const b = $('Entrada').first().json;\nconst out = [];\nif (b.salvar_config && b.config) out.push({ json: { arquivo: b.arquivos.config, texto: JSON.stringify(b.config, null, 2) } });\nif (b.config) {\n  out.push({ json: { arquivo: b.arquivos.estado, texto: JSON.stringify(Object.assign({}, b.estado, { salvo_em: new Date().toISOString() }), null, 2) } });\n  out.push({ json: { arquivo: b.arquivos.muse, texto: JSON.stringify(b.muse, null, 2) } });\n}\nout.push({ json: { arquivo: b.arquivos.conversas, texto: JSON.stringify(b.conversas || {}, null, 2) } });\nreturn out;"
+      }
+    },
+    {
+      "id": "a170d1de-8f2a-4edc-be1e-c0bb3ac1c121",
+      "name": "Texto → arquivo",
+      "type": "n8n-nodes-base.convertToFile",
+      "typeVersion": 1.1,
+      "position": [
+        440,
+        100
+      ],
+      "parameters": {
+        "operation": "toText",
+        "sourceProperty": "texto",
+        "options": {
+          "fileName": "muse.json"
+        }
+      }
+    },
+    {
+      "id": "86e9c947-e421-45c1-977f-149409a5f6fa",
+      "name": "Gravar arquivo",
+      "type": "n8n-nodes-base.readWriteFile",
+      "typeVersion": 1,
+      "position": [
+        660,
+        100
+      ],
+      "parameters": {
+        "operation": "write",
+        "fileName": "={{ $('Arquivos → salvar').item.json.arquivo }}",
+        "dataPropertyName": "data",
+        "options": {}
+      },
+      "onError": "continueRegularOutput"
+    },
+    {
+      "id": "e3f9e8df-34a2-426f-a7c7-747d2a6dbd61",
+      "name": "Mensagens → itens",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        220,
+        400
+      ],
+      "parameters": {
+        "jsCode": "const b = $('Entrada').first().json;\nreturn (b.acoes || []).filter(a => a && a.para && a.para.telefone).map(a => ({ json: Object.assign({}, a, {\n  pedido: JSON.stringify({ modo: a.modo, projeto: b.nome_projeto, para: a.para.nome, texto_base: a.texto_base, contexto: a.contexto || {} }).slice(0, 12000)\n}) }));"
+      }
+    },
+    {
+      "id": "f55f5e06-277a-475a-b6da-01b6628a1576",
+      "name": "Muse · escrever",
+      "type": "@n8n/n8n-nodes-langchain.agent",
+      "typeVersion": 2.2,
+      "position": [
+        440,
+        400
+      ],
+      "parameters": {
+        "promptType": "define",
+        "text": "={{ $json.pedido }}",
+        "options": {
+          "systemMessage": "Você é a MUSE, assistente do time Direct Response no WhatsApp.\nRecebe um JSON com: modo (briefing ou entrega), projeto, para (nome do dono da etapa), texto_base (o que precisa ser dito) e contexto (dados da etapa).\nEscreva UMA mensagem de WhatsApp para essa pessoa, em português do Brasil:\n- No máximo 700 caracteres, frases curtas, sem markdown além de *negrito* em no máximo duas palavras.\n- Briefing: diga o que a etapa vai fazer agora e o que ela vai usar, e o que falta, se faltar algo.\n- Entrega: resuma o que foi entregue (títulos, números de itens, links) usando só o que está no contexto.\n- Mantenha tudo o que está no texto_base (avisos, preço, o que os botões fazem). Não acrescente botões nem códigos de versão: o sistema põe.\n- Nunca invente número, preço, depoimento ou resultado. O que não está no contexto não existe.\n- Nunca diga que algo foi ativado: campanhas ficam sempre pausadas e quem ativa é o Arthur.\nResponda só com o texto da mensagem.",
+          "maxIterations": 4
+        }
+      },
+      "retryOnFail": true,
+      "maxTries": 3,
+      "waitBetweenTries": 5000,
+      "onError": "continueRegularOutput"
+    },
+    {
+      "id": "11715fe6-ea31-4d81-b642-96e28f60755a",
+      "name": "Muse (modelo)",
+      "type": "@n8n/n8n-nodes-langchain.lmChatOpenAi",
+      "typeVersion": 1.2,
+      "position": [
+        480,
+        640
+      ],
+      "parameters": {
+        "model": {
+          "__rl": true,
+          "mode": "id",
+          "value": "muse-spark-1.3"
+        },
+        "options": {
+          "temperature": 0.2
+        }
+      },
+      "credentials": {
+        "openAiApi": {
+          "id": "PREENCHER",
+          "name": "DR · Meta Muse"
+        }
+      }
+    },
+    {
+      "id": "9f7fac23-b653-40a3-aa11-1a8f93572eee",
+      "name": "Montar envio",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        740,
+        400
+      ],
+      "parameters": {
+        "jsCode": "const b = $('Entrada').first().json;\nconst mc = b.muse_cfg;\nconst pedidos = $('Mensagens → itens').all().map(i => i.json);\nreturn $input.all().map((it, i) => {\n  const a = pedidos[i] || {};\n  const escrito = String((it.json && it.json.output) || '').trim();\n  // Texto literal (avisos, falhas) nunca passa pela reescrita do modelo\n  let corpo = a.modo === 'literal' || !escrito ? a.texto_base : escrito;\n  const rodape = a.versao ? '\\n\\nVersão: ' + a.versao : '';\n  corpo = String(corpo).slice(0, 1000 - rodape.length) + rodape;\n  const body = a.botoes && a.botoes.length\n    ? { messaging_product: 'whatsapp', to: a.para.telefone, type: 'interactive', interactive: { type: 'button', body: { text: corpo }, action: { buttons: a.botoes.slice(0, 3).map(x => ({ type: 'reply', reply: { id: x.id.slice(0, 256), title: x.title.slice(0, 20) } })) } } }\n    : { messaging_product: 'whatsapp', to: a.para.telefone, type: 'text', text: { body: corpo } };\n  return { json: { body, url: 'https://graph.facebook.com/' + mc.graph_version + '/' + mc.phone_number_id + '/messages', para: a.para, projeto: b.nome_projeto, etapa: a.etapa || null } };\n});"
+      }
+    },
+    {
+      "id": "2e3a6beb-0a99-4925-b7c3-59e9a68d1031",
+      "name": "WhatsApp · enviar",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        960,
+        400
+      ],
+      "parameters": {
+        "method": "POST",
+        "url": "={{ $json.url }}",
+        "options": {
+          "response": {
+            "response": {
+              "fullResponse": true,
+              "neverError": true,
+              "responseFormat": "json"
+            }
+          },
+          "timeout": 60000
+        },
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify($json.body) }}"
+      },
+      "onError": "continueRegularOutput",
+      "alwaysOutputData": true,
+      "credentials": {
+        "httpHeaderAuth": {
+          "id": "PREENCHER",
+          "name": "DR · WhatsApp (envio)"
+        }
+      }
+    },
+    {
+      "id": "0c40a1cf-25de-4f4b-b326-bed3b1763f15",
+      "name": "Conferir envio",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1180,
+        400
+      ],
+      "parameters": {
+        "jsCode": "const b = $('Entrada').first().json;\nconst mc = b.muse_cfg;\nconst envios = $('Montar envio').all().map(i => i.json);\nconst out = [];\n$input.all().forEach((it, i) => {\n  const r = it.json || {};\n  const corpo = r.body || r;\n  const err = corpo && corpo.error;\n  if (err && Number(err.code) === 131047) {\n    const env = envios[i] || {};\n    out.push({ json: { url: env.url, body: { messaging_product: 'whatsapp', to: env.para.telefone, type: 'template', template: { name: mc.modelo_reabrir, language: { code: mc.modelo_idioma || 'pt_BR' },\n      components: [{ type: 'body', parameters: [{ type: 'text', text: env.para.nome }, { type: 'text', text: String(b.nome_projeto || b.projeto) }] }] } } } });\n  }\n});\nreturn out;"
+      }
+    },
+    {
+      "id": "51f446fc-a69b-4f67-ae85-0706ccf393d2",
+      "name": "WhatsApp · modelo (24h)",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        1400,
+        400
+      ],
+      "parameters": {
+        "method": "POST",
+        "url": "={{ $json.url }}",
+        "options": {
+          "response": {
+            "response": {
+              "fullResponse": true,
+              "neverError": true,
+              "responseFormat": "json"
+            }
+          },
+          "timeout": 60000
+        },
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify($json.body) }}"
+      },
+      "onError": "continueRegularOutput",
+      "alwaysOutputData": true,
+      "credentials": {
+        "httpHeaderAuth": {
+          "id": "PREENCHER",
+          "name": "DR · WhatsApp (envio)"
+        }
+      }
+    },
+    {
+      "id": "53715a81-7eb7-4332-bd42-91b706b7a221",
+      "name": "Sobre o envio",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        -40,
+        -260
+      ],
+      "parameters": {
+        "content": "## 12 Muse · enviar e salvar\nGrava `config.json`, `estado.json`, `muse.json` e `muse-conversas.json`, e manda as mensagens no WhatsApp.\nA Muse só reescreve o texto de briefings e entregas; avisos e falhas saem exatamente como o código montou. Botões e versão são postos pelo código.\nSe a pessoa não escreveu nas últimas 24 h, a Meta recusa (erro 131047) e vai o modelo **muse_etapa_pronta**, que pede para a pessoa responder \"pendentes\".",
+        "width": 560,
+        "height": 220,
+        "color": 4
+      }
+    }
+  ],
+  "connections": {
+    "Entrada": {
+      "main": [
+        [
+          {
+            "node": "Arquivos → salvar",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Mensagens → itens",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Arquivos → salvar": {
+      "main": [
+        [
+          {
+            "node": "Texto → arquivo",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Texto → arquivo": {
+      "main": [
+        [
+          {
+            "node": "Gravar arquivo",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Muse (modelo)": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "Muse · escrever",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Mensagens → itens": {
+      "main": [
+        [
+          {
+            "node": "Muse · escrever",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Muse · escrever": {
+      "main": [
+        [
+          {
+            "node": "Montar envio",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Montar envio": {
+      "main": [
+        [
+          {
+            "node": "WhatsApp · enviar",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "WhatsApp · enviar": {
+      "main": [
+        [
+          {
+            "node": "Conferir envio",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Conferir envio": {
+      "main": [
+        [
+          {
+            "node": "WhatsApp · modelo (24h)",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "settings": {
+    "executionOrder": "v1",
+    "saveManualExecutions": true,
+    "callerPolicy": "workflowsFromSameOwner",
+    "errorWorkflow": "ID_erros"
+  }
+}

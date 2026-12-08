@@ -74,11 +74,11 @@ return [{ json: {
   etapa: ETAPA, agente: '__AGENTE__',
   aprovado, seguir: aprovado, pulada: false, bloqueado: false,
   falhas_automaticas: falhas, verificacoes, avisos: Object.assign({}, dados.avisos || {}, pos.avisos || {}),
-  briefing_grok: $('Grok · briefing').first().json.output,
+  briefing_muse: $('Muse · briefing').first().json.output,
   saida: pos.saida, saida_hash: hashTexto(JSON.stringify(pos.saida || {})), supervisor: sup, em: new Date().toISOString()
 } }];`;
 
-// Falha do modelo (saída de erro dos nós Grok depois de 3 tentativas): a etapa reprova com motivo, sem derrubar a rodada
+// Falha do modelo (saída de erro dos nós da Muse depois de 3 tentativas): a etapa reprova com motivo, sem derrubar a rodada
 export const FALHA_MODELO = String.raw`
 const ETAPA = '__ETAPA__';
 const e = $json.error || {};
@@ -86,7 +86,7 @@ const msg = String((e && (e.message || e.description)) || (typeof e === 'string'
 return [{ json: {
   etapa: ETAPA, agente: '__AGENTE__',
   aprovado: false, seguir: false, pulada: false, bloqueado: false,
-  motivo: 'falha do modelo (Grok/xAI) depois de 3 tentativas: ' + msg,
+  motivo: 'falha do modelo (Muse/Meta) depois de 3 tentativas: ' + msg,
   falhas_automaticas: ['modelo_respondeu'], verificacoes: { modelo_respondeu: false },
   em: new Date().toISOString()
 } }];`;
@@ -359,7 +359,7 @@ const imgs = Array.isArray(plano.imagens) ? plano.imagens : [];
 if (!imgs.length) return [{ json: { id: null, prompt: '', sem_imagens: true } }];
 return imgs.slice(0, 6).map(i => ({ json: { id: i.id, prompt: [i.prompt, i.texto_na_imagem ? 'Text on image: "' + i.texto_na_imagem + '"' : ''].filter(Boolean).join('. '), formato: i.formato, texto_na_imagem: i.texto_na_imagem || '' } }));`;
 
-// Cada imagem (base64 da xAI) vira um arquivo <pasta_saida>\<slug>\criativos\<id>-<versão>.jpg
+// Cada imagem (base64 da Muse Image ou da xAI) vira um arquivo <pasta_saida>\<slug>\criativos\<id>-<versão>.jpg
 // A versão no nome muda quando a imagem muda: a aprovação (criativos_aprovados_hash) vale só para estas imagens.
 export const CLAQUETE_ARQUIVOS = String.raw`
 ${UTIL}
@@ -373,7 +373,7 @@ return $input.all().map((it, i) => {
   const d = Array.isArray(r.data) ? r.data[0] : null;
   const b64 = d && d.b64_json ? String(d.b64_json).replace(/^data:[^,]+,/, '') : '';
   const base = { id: p.id || ('img' + (i + 1)), formato: p.formato || null, texto_na_imagem: p.texto_na_imagem || '' };
-  if (!b64) return { json: Object.assign(base, { arquivo: null, versao: null, erro: r.error ? String(r.error.message || JSON.stringify(r.error)).slice(0, 200) : 'a xAI não devolveu imagem' }) };
+  if (!b64) return { json: Object.assign(base, { arquivo: null, versao: null, erro: r.error ? String(r.error.message || JSON.stringify(r.error)).slice(0, 200) : 'o provedor de imagem não devolveu imagem' }) };
   const versao = hashTexto(b64);
   const nome = String(base.id).replace(/[^a-z0-9-]/gi, '-') + '-' + versao + '.jpg';
   return { json: Object.assign(base, { arquivo: pasta + '\\' + nome, versao, erro: null }),
@@ -656,7 +656,7 @@ const h = p.estado.headline;
 const cq = p.estado.claquete;
 let texto = $json.output;
 if (!texto) texto = '(relatório do modelo indisponível)\n' + p.prazos.map(l => l.n + '. ' + l.agente + ': ' + l.status + (l.motivo ? ' (' + l.motivo + ')' : '')).join('\n');
-if (h && h.saida_hash) texto += '\n\nVersão da copy: ' + h.saida_hash + (p.config.copy_aprovada_hash === h.saida_hash ? ' (é a aprovada)' : ' (para aprovar esta versão, o Arthur confere a copy e o Italo põe este código em copy_aprovada_hash e copy_aprovada: true)');
+if (h && h.saida_hash) texto += '\n\nVersão da copy: ' + h.saida_hash + (p.config.copy_aprovada_hash === h.saida_hash ? ' (é a aprovada)' : ' (para aprovar esta versão, o Italo confere a copy e põe este código em copy_aprovada_hash e copy_aprovada: true, ou aprova pela Muse no WhatsApp)');
 if (cq && cq.saida_hash && cq.saida && (cq.saida.imagens_geradas || []).length) texto += '\nVersão dos criativos: ' + cq.saida_hash + (p.config.criativos_aprovados_hash === cq.saida_hash ? ' (é a aprovada)' : ' (imagens em ' + (cq.saida.pasta || 'pasta_saida') + '; para aprovar, ponha este código em criativos_aprovados_hash e criativos_aprovados: true)');
 return [{ json: { progresso: texto, prazos: p.prazos, estado: p.estado } }];`;
 
@@ -748,8 +748,10 @@ return [{ json: {
   orcamento_diario_centavos: 1000,   // 10,00 na moeda da conta
   publico: 'mulheres 50+ em Portugal',
 
-  // CLAQUETE
-  modelo_imagem: 'grok-2-image',
+  // CLAQUETE — imagens pela Muse Image (Meta Model API); 'xai' usa a xAI como reserva
+  provedor_imagem: 'muse',
+  modelo_imagem: 'muse-image-1.0',
+  modelo_imagem_xai: 'grok-2-image',
 
   // Prazos por agente (AAAA-MM-DD)
   prazos: { radar: '', headline: '', construtor: '', funil: '', claquete: '', revisor: '', trafego: '' },

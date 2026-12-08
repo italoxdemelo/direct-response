@@ -89,6 +89,10 @@ flowchart TD
   P11 -.-> H19
   H20["H-20261130-italo-02 Time Direct Response recriado no OpenBot"]
   H19 --> H20
+  H21["H-20261208-italo-01 Muse no lugar do Grok + Muse no WhatsApp + donos das etapas"]
+  H20 --> H21
+  H21 --> P16
+  H21 --> P17
   HG06 --> P15
   HG05 --> HG06
 
@@ -100,7 +104,7 @@ flowchart TD
   P05{{"P-05 Depoimentos reais"}}
   P06{{"P-06 Números de autoridade da instrutora"}}
   P07{{"P-07 Entregáveis reais confirmados"}}
-  P08{{"P-08 Aprovação da copy final pelo Arthur"}}
+  P08{{"P-08 Aprovação da copy final (Italo desde H-20261208-italo-01)"}}
   P09{{"P-09 Acessos Hotmart / Meta Ads / pixel"}}
   P10{{"P-10 Convidar ArthurSantosss no GitHub ✅"}}
   P11{{"P-11 Claude GitHub App no repositório ✅"}}
@@ -108,6 +112,8 @@ flowchart TD
   P13{{"P-13 Bumps e upsell: conteúdo e preços"}}
   P14{{"P-14 Página, moeda da conta e pagador/beneficiário DSA"}}
   P15{{"P-15 Consentimento de cookies e pixel (UE)"}}
+  P16{{"P-16 API do OpenBot para a Muse acionar os agentes"}}
+  P17{{"P-17 Ligar a Muse: chave Meta Model API, número na Cloud API, modelo de 24 h, endereço público"}}
   H02 --> P10
   H04 --> P10
   H04 --> P11
@@ -179,6 +185,8 @@ flowchart TD
 | H-20261127-grok-04 | G-03: comparação de hospedagens em `plano/pesquisa/hospedagem.md` (recomendação: Netlify; plano B Cloudflare). | H-20261127-grok-03 | — | — | — |
 | H-20261127-grok-05 | G-06: roteiro de testes do Revisor em `plano/rascunhos/testes-revisor.md` e simulação local em `plano/rascunhos/simular-revisor.mjs`. | H-20261127-grok-04 | — | — | — |
 | H-20261127-grok-06 | G-04: revisão dos prompts em `plano/rascunhos/prompts-revisados.md`, com prompt do Headline Killer que recebe `config.decisoes`. | H-20261127-grok-05 | H-20261127-italo-03 | — | P-15 |
+| P-16 | API do OpenBot: endereço, autenticação e como chamar um agente e receber a resposta. O Italo confirmou em 08/12 que o OpenBot aceita chamada externa; os detalhes não vieram. Até lá, o nó **Executar etapa** do 11 Muse · motor roda os sub-workflows do n8n. | ⏳ aberta | Italo | ponte Muse → OpenBot | H-20261208-italo-01 |
+| P-17 | Ligar a Muse: conta, pagamento e chave da Meta Model API (`DR · Meta Muse`); número da Muse na WhatsApp Cloud API (`DR · WhatsApp (envio)` e `(gatilho)`, `phone_number_id`); modelo `muse_etapa_pronta` aprovado; WhatsApp do Italo e do Arthur no nó ⚙️ Muse; endereço público do n8n; `config.json` do projeto. Valores nunca no Git. | ⏳ aberta | Italo | Muse no WhatsApp | H-20261208-italo-01 |
 | H-20261127-italo-08 | Revisão das entregas G-01 a G-06 do Grok (PR #6): ok, sem segredo; achados de código confirmados. | H-20261127-grok-06 | H-20261127-grok-01..06 | — | — |
 | H-20261127-italo-09 | Correções do Grok no gerador: prompts G-04, `config.decisoes`, regex, Revisor item 8, Tráfego compara nome, DSA, `v26.0`. | H-20261127-italo-08 | H-20261127-grok-03, -05, -06 | — | — |
 | H-20261127-italo-10 | Gerador com as correções do Grok republicado no n8n do PC: 9 workflows atualizados, `checar.mjs` ok, `errorWorkflow` do 99 Erros nos 8, Coordenador inativo. | H-20261127-italo-09 | — | — | — |
@@ -187,6 +195,7 @@ flowchart TD
 | H-20261127-italo-13 | Relatório de status do fluxo em `relatorios/RELATORIO-2026-11-27.md`. | H-20261127-italo-12 | — | — | — |
 | H-20261130-italo-01 | `openbot/BRUNO.md` v2.0: Bruno como focal point do time Direct Response no OpenBot, espelhando as etapas 01 a 07 do n8n. | H-20261127-italo-13 | — | P-11 | — |
 | H-20261130-italo-02 | Time recriado no OpenBot: Bruno com o prompt v2.0; 7 agentes da v1.0 editados para Radar, Headline Killer, Construtor, Funil, Claquete, Revisor e Tráfego, todos em Claude Opus 5.5. | H-20261130-italo-01 | — | — | — |
+| H-20261208-italo-01 | Grok sai do fluxo: Muse Spark (Meta Model API) nos agentes e na supervisão, Muse Image na Claquete (xAI de reserva), workflows 10/11/12 da Muse no WhatsApp com aprovação por botão do dono de cada etapa; donos: Arthur (Radar, Funil, Tráfego), Italo (Headline Killer, Construtor, Claquete), Revisor automático; copy final aprovada pelo Italo. | H-20261130-italo-02 | — | — | P-16, P-17 |
 
 ### Pendências
 
@@ -201,7 +210,7 @@ flowchart TD
 | P-05 | Depoimentos reais e autorizados para `[ESPAÇO PARA PROVA REAL]`. | ⏳ aberta | Arthur | P-08 | §5.5 |
 | P-06 | Confirmar ou retirar "7 anos" e "20 mil mulheres 50+" (`[PROVA REAL A CONFIRMAR]`). | ⏳ aberta | Arthur | P-08 | §5.6 |
 | P-07 | Entregáveis reais: gravações 12 meses, grupo WhatsApp, guia de compras. | ⏳ aberta | Arthur | P-08, E-03 | §5.7 |
-| P-08 | Aprovação da copy final (depende de P-01 a P-07 preenchidas). | ⏳ aberta | Arthur | E-01, E-04 | §3 item 11; regra do Construtor |
+| P-08 | Aprovação da copy final (depende de P-01 a P-07 preenchidas). Desde H-20261208-italo-01 quem aprova é o Italo (botão Aprovar da entrega do Headline Killer na Muse). | ⏳ aberta | Italo | E-01, E-04 | §3 item 11; regra do Construtor |
 | P-09 | Acessos à Hotmart, Meta Ads e pixel (ainda não pedidos nem configurados). | ⏳ aberta | Arthur / amigo | E-01, E-03 | §2 regras transversais |
 | P-10 | Convidar `ArthurSantosss` como colaborador do repositório (a API bloqueou). | ✅ resolvida em H-20261126-italo-01 | italoxdemelo (dono) | — | H-20261125-italo-02 |
 | P-11 | Instalar a Claude GitHub App em `italoxdemelo` com acesso a `direct-response`, para o Claude registrar sem usar o navegador. | ✅ resolvida em H-20261130-italo-01 | Italo | — | H-20261126-italo-01 |

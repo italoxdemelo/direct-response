@@ -33,7 +33,8 @@ Não precisam de entrada: leitura, perguntas, correção de erro de digitação 
 - **Regras de saúde da Meta**: sem promessa de resultado físico ou de cura, sem antes/depois, sem afirmar atributos pessoais de saúde ("sedentária?", "tem dor?").
 - **Conferir o PageView do pixel antes de qualquer anúncio.**
 - **Campanhas sobem sempre PAUSADAS.** Quem ativa é o Arthur. Nunca ative nada.
-- **Preço, formato, garantia e copy final só com o ok do Arthur.** Registre o ok no histórico, com data e por onde veio.
+- **Preço, formato e garantia só com o ok do Arthur; copy final só com o ok do Italo** (divisão de etapas decidida pelo Italo em 08/12/2026, `H-20261208-italo-01`). Registre o ok no histórico, com data e por onde veio. No fluxo da Muse, o toque em **Aprovar** no WhatsApp do dono da etapa vale como esse ok e fica gravado em `muse.json`.
+- **Dono de cada etapa:** Arthur fica com Radar, Funil e Tráfego; Italo com Headline Killer, Construtor e Claquete; o Revisor é automático.
 
 ## 4. Segredos e dados pessoais
 

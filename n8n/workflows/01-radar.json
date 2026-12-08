@@ -2,7 +2,7 @@
   "name": "Direct Response · 01 Radar (minerador)",
   "nodes": [
     {
-      "id": "2b0d7b73-236a-4fb3-887a-23782a0db243",
+      "id": "9acccf36-04bf-4a45-b89b-3d30330fb647",
       "name": "Entrada",
       "type": "n8n-nodes-base.executeWorkflowTrigger",
       "typeVersion": 1.1,
@@ -15,7 +15,7 @@
       }
     },
     {
-      "id": "987a9a11-cef3-4c83-a274-5ecaa2b9b8f6",
+      "id": "e34b81c0-5150-4819-a3bb-626b49e3636c",
       "name": "Pré-requisitos",
       "type": "n8n-nodes-base.code",
       "typeVersion": 2,
@@ -28,7 +28,7 @@
       }
     },
     {
-      "id": "9575d2af-f14b-4df4-9d84-a9d6cb0b55aa",
+      "id": "592879ea-a24e-4958-aee6-aae846209780",
       "name": "Pode rodar?",
       "type": "n8n-nodes-base.if",
       "typeVersion": 2.2,
@@ -46,7 +46,7 @@
           },
           "conditions": [
             {
-              "id": "5db3c143-e0d6-4b51-a527-5f4b4d67e8f1",
+              "id": "4b9200c4-e0f2-4b7a-80ac-b284f0b20fb2",
               "leftValue": "={{ $json.ok }}",
               "rightValue": "",
               "operator": {
@@ -63,7 +63,7 @@
       }
     },
     {
-      "id": "40cc9620-6bea-45ce-966b-ee14ef9c1343",
+      "id": "2a8aaf46-1951-447f-86c3-bed9a52b7b95",
       "name": "Bloqueado / pulada",
       "type": "n8n-nodes-base.code",
       "typeVersion": 2,
@@ -76,7 +76,7 @@
       }
     },
     {
-      "id": "4b16c3b6-d8aa-444f-97cc-cf6c77cf1339",
+      "id": "fe307106-bcbb-45b1-b5d9-9fbd9214e6e2",
       "name": "Sobre este agente",
       "type": "n8n-nodes-base.stickyNote",
       "typeVersion": 1,
@@ -85,14 +85,14 @@
         -40
       ],
       "parameters": {
-        "content": "## Radar (minerador)\nAcha ofertas low ticket de infoproduto escaladas no Brasil pela Biblioteca de Anúncios do Meta (muitos anúncios ativos e anúncios rodando há meses) e confere se ninguém roda o equivalente no país de destino. Entrega prints e números reais.\n\n**Fluxo:** integração → GROK BOT orienta → Radar trabalha → verificações por código → GROK BOT supervisiona → saída para o Coordenador.\n\nO prompt completo com as regras está no nó **Agente · Radar** (System Message).",
+        "content": "## Radar (minerador)\nAcha ofertas low ticket de infoproduto escaladas no Brasil pela Biblioteca de Anúncios do Meta (muitos anúncios ativos e anúncios rodando há meses) e confere se ninguém roda o equivalente no país de destino. Entrega prints e números reais.\n\n**Fluxo:** integração → Muse orienta → Radar trabalha → verificações por código → Muse supervisiona → saída para o Coordenador.\n\nO prompt completo com as regras está no nó **Agente · Radar** (System Message).",
         "width": 520,
         "height": 300,
         "color": 4
       }
     },
     {
-      "id": "e14b7587-d0c1-42cf-b8be-04a0d7bfa397",
+      "id": "e5426eb6-d11a-4ff4-bc31-abc7552f360c",
       "name": "Consultas → itens",
       "type": "n8n-nodes-base.code",
       "typeVersion": 2,
@@ -105,7 +105,7 @@
       }
     },
     {
-      "id": "461f1a32-c0c6-4ea7-840e-92e81c3ac273",
+      "id": "3e20e15e-d9ee-4f50-b40b-49c6b615ea52",
       "name": "Meta Ad Library · país de destino",
       "type": "n8n-nodes-base.httpRequest",
       "typeVersion": 4.2,
@@ -150,13 +150,13 @@
       "waitBetweenTries": 5000,
       "credentials": {
         "facebookGraphApi": {
-          "id": "qS4MswIcQLVPM874",
+          "id": "PREENCHER",
           "name": "DR · Meta (token de sistema)"
         }
       }
     },
     {
-      "id": "e9f948c9-dda4-41aa-9886-009e8574ea11",
+      "id": "c9c2a8dc-1438-438a-9d42-7885f00119bb",
       "name": "Dados da etapa",
       "type": "n8n-nodes-base.code",
       "typeVersion": 2,
@@ -169,30 +169,34 @@
       }
     },
     {
-      "id": "7b8bf433-3596-4151-ad3d-0edaa5595805",
-      "name": "Grok (xAI)",
-      "type": "@n8n/n8n-nodes-langchain.lmChatXAiGrok",
-      "typeVersion": 1,
+      "id": "5e19f1e0-52ab-483f-807b-c1afeaf2cc6b",
+      "name": "Muse (modelo)",
+      "type": "@n8n/n8n-nodes-langchain.lmChatOpenAi",
+      "typeVersion": 1.2,
       "position": [
         1660,
         560
       ],
       "parameters": {
-        "model": "grok-4",
+        "model": {
+          "__rl": true,
+          "mode": "id",
+          "value": "muse-spark-1.3"
+        },
         "options": {
           "temperature": 0.2
         }
       },
       "credentials": {
-        "xAiApi": {
-          "id": "pXsWtHnWwuFVwJnR",
-          "name": "DR · xAI Grok"
+        "openAiApi": {
+          "id": "PREENCHER",
+          "name": "DR · Meta Muse"
         }
       }
     },
     {
-      "id": "05e1292f-246c-449c-9e21-d90863bd919b",
-      "name": "Grok · briefing",
+      "id": "79445ea5-7ddd-4833-836d-0993caaad9bb",
+      "name": "Muse · briefing",
       "type": "@n8n/n8n-nodes-langchain.agent",
       "typeVersion": 2.2,
       "position": [
@@ -203,7 +207,7 @@
         "promptType": "define",
         "text": "={{ 'CONFIGURAÇÃO:\\n' + JSON.stringify($('Entrada').first().json.config) + '\\n\\nESTADO DO PROJETO (resumo):\\n' + JSON.stringify($('Entrada').first().json.estado || {}).slice(0, 6000) + '\\n\\nDADOS DA INTEGRAÇÃO:\\n' + JSON.stringify($('Dados da etapa').first().json).slice(0, 15000) }}",
         "options": {
-          "systemMessage": "Você é o GROK BOT, supervisor do time Direct Response. Nesta etapa (mineração de ofertas (Biblioteca de Anúncios do Meta)) você orienta o agente Radar (minerador) antes de ele trabalhar.\nPapel do agente: Acha ofertas low ticket de infoproduto escaladas no Brasil pela Biblioteca de Anúncios do Meta (muitos anúncios ativos e anúncios rodando há meses) e confere se ninguém roda o equivalente no país de destino. Entrega prints e números reais.\n\nCom base na configuração, no estado do projeto e nos dados da integração, escreva um briefing curto e objetivo para o agente: o que fazer agora, o que observar nos dados, o que é proibido nesta etapa e o critério de pronto. Aponte dados que estão faltando ou não verificados.\n\nRegras que valem para todo o time Direct Response:\n- Nunca inventar dados, números, datas, contagens de anúncios, depoimentos, preços ou prova social. O que não estiver verificado nos dados recebidos deve ser marcado como \"não verificado\".\n- Sem prova social falsa. Sem preço riscado (\"de X por Y\") que nunca foi praticado.\n- Respeitar as políticas de anúncios da Meta, em especial saúde: sem promessa de resultado físico ou de cura, sem antes/depois, sem afirmar atributos pessoais do leitor.\n- Campanhas sobem sempre PAUSADAS. Ninguém do time ativa campanha; quem ativa é o dono da conta.\n- Preço e copy só são publicados com aprovação explícita do dono (campos copy_aprovada e preco_aprovado da configuração).\n- Fale sempre em português do Brasil com o dono do projeto. O conteúdo para o público final sai no idioma do país de destino.\n\nResponda em português, em no máximo 12 linhas numeradas.",
+          "systemMessage": "Você é a MUSE, supervisora do time Direct Response. Nesta etapa (mineração de ofertas (Biblioteca de Anúncios do Meta)) você orienta o agente Radar (minerador) antes de ele trabalhar.\nPapel do agente: Acha ofertas low ticket de infoproduto escaladas no Brasil pela Biblioteca de Anúncios do Meta (muitos anúncios ativos e anúncios rodando há meses) e confere se ninguém roda o equivalente no país de destino. Entrega prints e números reais.\n\nCom base na configuração, no estado do projeto e nos dados da integração, escreva um briefing curto e objetivo para o agente: o que fazer agora, o que observar nos dados, o que é proibido nesta etapa e o critério de pronto. Aponte dados que estão faltando ou não verificados.\n\nRegras que valem para todo o time Direct Response:\n- Nunca inventar dados, números, datas, contagens de anúncios, depoimentos, preços ou prova social. O que não estiver verificado nos dados recebidos deve ser marcado como \"não verificado\".\n- Sem prova social falsa. Sem preço riscado (\"de X por Y\") que nunca foi praticado.\n- Respeitar as políticas de anúncios da Meta, em especial saúde: sem promessa de resultado físico ou de cura, sem antes/depois, sem afirmar atributos pessoais do leitor.\n- Campanhas sobem sempre PAUSADAS. Ninguém do time ativa campanha; quem ativa é o dono da conta.\n- Preço e copy só são publicados com aprovação explícita do dono (campos copy_aprovada e preco_aprovado da configuração).\n- Fale sempre em português do Brasil com o dono do projeto. O conteúdo para o público final sai no idioma do país de destino.\n\nResponda em português, em no máximo 12 linhas numeradas.",
           "maxIterations": 4
         }
       },
@@ -213,7 +217,7 @@
       "onError": "continueErrorOutput"
     },
     {
-      "id": "7d9f80ec-6324-4375-a63b-88118a26de8f",
+      "id": "ae0717bd-3c81-4775-9456-6f5edaa47f24",
       "name": "Agente · Radar",
       "type": "@n8n/n8n-nodes-langchain.agent",
       "typeVersion": 2.2,
@@ -223,7 +227,7 @@
       ],
       "parameters": {
         "promptType": "define",
-        "text": "={{ 'BRIEFING DO GROK BOT (supervisor):\\n' + $json.output + '\\n\\nCONFIGURAÇÃO:\\n' + JSON.stringify($('Entrada').first().json.config) + '\\n\\nDADOS DA INTEGRAÇÃO:\\n' + JSON.stringify($('Dados da etapa').first().json.dados).slice(0, 40000) }}",
+        "text": "={{ 'BRIEFING DA MUSE (supervisora):\\n' + $json.output + '\\n\\nCONFIGURAÇÃO:\\n' + JSON.stringify($('Entrada').first().json.config) + '\\n\\nDADOS DA INTEGRAÇÃO:\\n' + JSON.stringify($('Dados da etapa').first().json.dados).slice(0, 40000) }}",
         "options": {
           "systemMessage": "Você é o Radar, minerador do time Direct Response.\nMissão: avaliar ofertas low ticket de infoproduto que escalaram no Brasil e dizer, para cada uma, se há oportunidade no país de destino.\n\nCritérios de \"oferta escalada\" no Brasil: muitos anúncios ativos e anúncios ativos rodando há 2 meses ou mais.\nCritério de oportunidade no destino: ninguém roda o equivalente no país de destino (mesmo ângulo, mesmo público, mesmo formato).\n\nRegras do Radar:\n- Use só os números que vieram nos dados (contagens, datas, page_ids, links). Não arredonde para cima, não estime, não complete lacunas.\n- Se um número do Brasil não veio verificado (a API da Meta só devolve anúncios comerciais de países da UE), escreva \"não verificado\" e indique o link da Biblioteca de Anúncios onde o print deve ser tirado.\n- Cada oferta recebe uma classificação: \"oportunidade clara\", \"concorrência existente\" ou \"inconclusiva\", com o motivo em uma frase.\n- Liste os links da Biblioteca de Anúncios (BR e destino) que servem de print/evidência.\n- A Biblioteca de Anúncios não devolve gasto nem impressões para anúncios comerciais. Nunca informe gasto, impressões nem faturamento; use só contagem de anúncios, datas e, para a UE, o alcance, quando vierem nos dados.\n\nRegras que valem para todo o time Direct Response:\n- Nunca inventar dados, números, datas, contagens de anúncios, depoimentos, preços ou prova social. O que não estiver verificado nos dados recebidos deve ser marcado como \"não verificado\".\n- Sem prova social falsa. Sem preço riscado (\"de X por Y\") que nunca foi praticado.\n- Respeitar as políticas de anúncios da Meta, em especial saúde: sem promessa de resultado físico ou de cura, sem antes/depois, sem afirmar atributos pessoais do leitor.\n- Campanhas sobem sempre PAUSADAS. Ninguém do time ativa campanha; quem ativa é o dono da conta.\n- Preço e copy só são publicados com aprovação explícita do dono (campos copy_aprovada e preco_aprovado da configuração).\n- Fale sempre em português do Brasil com o dono do projeto. O conteúdo para o público final sai no idioma do país de destino.\n\nResponda somente em JSON válido, sem markdown, no formato:\n{\"ofertas\":[{\"nome\":\"\",\"page_id_br\":\"\",\"anuncios_ativos_br\":\"número ou não verificado\",\"anuncio_mais_antigo_br\":\"data ou não verificado\",\"concorrencia_destino\":{\"termos\":[],\"anuncios_ativos\":0,\"anunciantes\":[],\"mais_antigo\":\"\"},\"classificacao\":\"\",\"motivo\":\"\",\"evidencias\":[]}],\"recomendacao\":\"\",\"nao_verificado\":[]}",
           "maxIterations": 4
@@ -235,7 +239,7 @@
       "onError": "continueErrorOutput"
     },
     {
-      "id": "4c595f2b-f316-4385-a786-2daf63a12e69",
+      "id": "7a169f7a-b5c9-4bc7-85cf-d2de07d37590",
       "name": "Conferência pós-agente",
       "type": "n8n-nodes-base.code",
       "typeVersion": 2,
@@ -248,8 +252,8 @@
       }
     },
     {
-      "id": "33a6a055-f91b-4a1e-bec8-d2b6a3b52643",
-      "name": "Grok · supervisão",
+      "id": "3e44a931-cfe4-4d46-aeb2-b6814f78ba68",
+      "name": "Muse · supervisão",
       "type": "@n8n/n8n-nodes-langchain.agent",
       "typeVersion": 2.2,
       "position": [
@@ -260,7 +264,7 @@
         "promptType": "define",
         "text": "={{ 'DADOS BRUTOS DA INTEGRAÇÃO:\\n' + JSON.stringify($('Dados da etapa').first().json.dados).slice(0, 20000) + '\\n\\nVERIFICAÇÕES AUTOMÁTICAS (código):\\n' + JSON.stringify(Object.assign({}, $('Dados da etapa').first().json.verificacoes, $('Conferência pós-agente').first().json.verificacoes)) + '\\n\\nSAÍDA DO AGENTE:\\n' + JSON.stringify($('Conferência pós-agente').first().json.saida).slice(0, 25000) }}",
         "options": {
-          "systemMessage": "Você é o GROK BOT, supervisor do time Direct Response. Nesta etapa (mineração de ofertas (Biblioteca de Anúncios do Meta)) você fiscaliza a entrega do agente Radar (minerador).\nPapel do agente: Acha ofertas low ticket de infoproduto escaladas no Brasil pela Biblioteca de Anúncios do Meta (muitos anúncios ativos e anúncios rodando há meses) e confere se ninguém roda o equivalente no país de destino. Entrega prints e números reais.\n\nVocê recebe: os dados brutos da integração, as verificações automáticas feitas por código e a saída do agente.\nVerifique: (1) se a entrega cumpre o papel; (2) se algum número, data, preço, depoimento ou prova social NÃO aparece nos dados brutos (isso é dado inventado e reprova); (3) se alguma regra do time foi quebrada; (4) se as verificações automáticas falharam.\nSe qualquer verificação automática falhou, você não pode aprovar.\n\nRegras que valem para todo o time Direct Response:\n- Nunca inventar dados, números, datas, contagens de anúncios, depoimentos, preços ou prova social. O que não estiver verificado nos dados recebidos deve ser marcado como \"não verificado\".\n- Sem prova social falsa. Sem preço riscado (\"de X por Y\") que nunca foi praticado.\n- Respeitar as políticas de anúncios da Meta, em especial saúde: sem promessa de resultado físico ou de cura, sem antes/depois, sem afirmar atributos pessoais do leitor.\n- Campanhas sobem sempre PAUSADAS. Ninguém do time ativa campanha; quem ativa é o dono da conta.\n- Preço e copy só são publicados com aprovação explícita do dono (campos copy_aprovada e preco_aprovado da configuração).\n- Fale sempre em português do Brasil com o dono do projeto. O conteúdo para o público final sai no idioma do país de destino.\n\nResponda somente em JSON válido, sem markdown:\n{\"aprovado\":false,\"nota\":0,\"problemas\":[],\"orientacao_para_o_agente\":\"\",\"proximo_passo\":\"\"}",
+          "systemMessage": "Você é a MUSE, supervisora do time Direct Response. Nesta etapa (mineração de ofertas (Biblioteca de Anúncios do Meta)) você fiscaliza a entrega do agente Radar (minerador).\nPapel do agente: Acha ofertas low ticket de infoproduto escaladas no Brasil pela Biblioteca de Anúncios do Meta (muitos anúncios ativos e anúncios rodando há meses) e confere se ninguém roda o equivalente no país de destino. Entrega prints e números reais.\n\nVocê recebe: os dados brutos da integração, as verificações automáticas feitas por código e a saída do agente.\nVerifique: (1) se a entrega cumpre o papel; (2) se algum número, data, preço, depoimento ou prova social NÃO aparece nos dados brutos (isso é dado inventado e reprova); (3) se alguma regra do time foi quebrada; (4) se as verificações automáticas falharam.\nSe qualquer verificação automática falhou, você não pode aprovar.\n\nRegras que valem para todo o time Direct Response:\n- Nunca inventar dados, números, datas, contagens de anúncios, depoimentos, preços ou prova social. O que não estiver verificado nos dados recebidos deve ser marcado como \"não verificado\".\n- Sem prova social falsa. Sem preço riscado (\"de X por Y\") que nunca foi praticado.\n- Respeitar as políticas de anúncios da Meta, em especial saúde: sem promessa de resultado físico ou de cura, sem antes/depois, sem afirmar atributos pessoais do leitor.\n- Campanhas sobem sempre PAUSADAS. Ninguém do time ativa campanha; quem ativa é o dono da conta.\n- Preço e copy só são publicados com aprovação explícita do dono (campos copy_aprovada e preco_aprovado da configuração).\n- Fale sempre em português do Brasil com o dono do projeto. O conteúdo para o público final sai no idioma do país de destino.\n\nResponda somente em JSON válido, sem markdown:\n{\"aprovado\":false,\"nota\":0,\"problemas\":[],\"orientacao_para_o_agente\":\"\",\"proximo_passo\":\"\"}",
           "maxIterations": 4
         }
       },
@@ -270,29 +274,33 @@
       "onError": "continueErrorOutput"
     },
     {
-      "id": "b3ebe3cd-6931-4779-85b7-c9bf85e20116",
-      "name": "Grok (xAI) supervisor",
-      "type": "@n8n/n8n-nodes-langchain.lmChatXAiGrok",
-      "typeVersion": 1,
+      "id": "30a60519-0df3-4a8f-919a-e093a14e742f",
+      "name": "Muse (modelo) supervisor",
+      "type": "@n8n/n8n-nodes-langchain.lmChatOpenAi",
+      "typeVersion": 1.2,
       "position": [
         2220,
         560
       ],
       "parameters": {
-        "model": "grok-4",
+        "model": {
+          "__rl": true,
+          "mode": "id",
+          "value": "muse-spark-1.3"
+        },
         "options": {
           "temperature": 0.2
         }
       },
       "credentials": {
-        "xAiApi": {
-          "id": "pXsWtHnWwuFVwJnR",
-          "name": "DR · xAI Grok"
+        "openAiApi": {
+          "id": "PREENCHER",
+          "name": "DR · Meta Muse"
         }
       }
     },
     {
-      "id": "a8fa3dc0-448f-4d2d-8db4-8db588d9f506",
+      "id": "1379bb21-2d82-4dba-babc-155931a4d390",
       "name": "Saída da etapa",
       "type": "n8n-nodes-base.code",
       "typeVersion": 2,
@@ -301,11 +309,11 @@
         300
       ],
       "parameters": {
-        "jsCode": "function parseJSON(s) {\n  if (s && typeof s === 'object') return s;\n  if (typeof s !== 'string') return { erro_parse: true, bruto: s };\n  let t = s.trim().replace(/^```(?:json)?\\s*/i, '').replace(/```\\s*$/, '');\n  const a = t.indexOf('{'), b = t.lastIndexOf('}');\n  if (a >= 0 && b > a) t = t.slice(a, b + 1);\n  try { return JSON.parse(t); } catch (e) { return { erro_parse: true, bruto: s.slice(0, 4000) }; }\n}\nfunction textoDoHtml(html) {\n  return String(html || '')\n    .replace(/<script[\\s\\S]*?<\\/script>/gi, ' ')\n    .replace(/<style[\\s\\S]*?<\\/style>/gi, ' ')\n    .replace(/<br\\s*\\/?>/gi, '\\n').replace(/<\\/(p|h\\d|li|div|section)>/gi, '\\n')\n    .replace(/<[^>]+>/g, ' ').replace(/&nbsp;/g, ' ').replace(/&amp;/g, '&')\n    .replace(/[ \\t]+/g, ' ').replace(/\\n\\s*\\n+/g, '\\n').trim();\n}\n// \"de € 29,90 por\", \"de 29,90 € por\" (formato de Portugal) e \"de 29,90 por\"\nconst PRECO_RISCADO = /(<s>|<del>|line-through|\\bde\\s*:?\\s*(R\\$|€|EUR|US\\$|\\$)\\s?\\d[\\d.,]*\\s*(por|para|apenas|só)\\b|\\bde\\s*:?\\s*\\d+[.,]\\d{2}\\s*(€|EUR|euros?|R\\$|reais)?\\s*(por|para|apenas|só)\\b)/i;\nfunction hashTexto(t) {\n  // FNV-1a 32 bits: identifica a versão de uma entrega (ex.: a copy aprovada)\n  let h = 0x811c9dc5; const s = String(t);\n  for (let i = 0; i < s.length; i++) { h ^= s.charCodeAt(i); h = Math.imul(h, 0x01000193) >>> 0; }\n  return 'v' + h.toString(16).padStart(8, '0');\n}\n// Ampliada com os casos do G-06 (H-20261127-grok-05): \"Perca 10 kg\", \"perda de 10 kg\", \"Elimine 5 quilos\", \"Cure\", \"Só hoje\", \"Últimas 10 vagas\", \"antes/depois\"\nconst CLAIMS_SAUDE = /(antes\\s*(e|\\/)\\s*depois|\\b(perd(a|e|er)|perca|elimin(e|a|ar)|emagre[cç](a|e|er))\\s+(de\\s+)?(até\\s+)?\\d+([.,]\\d+)?\\s*(kg|quilos)|\\bemagre[cç]a\\s+\\d|\\bcur(a|ar|ado|ada|e|em)\\b|resultado\\s+garantido|últimas\\s+(\\d+\\s+)?vagas|\\bsó\\s+hoje\\b)/i;\n// Marcadores que não podem sobrar na página publicada\nconst MARCADOR_PENDENTE = /\\[[A-ZÇÃÕÁÉÍÓÚÊÂÔ][A-ZÇÃÕÁÉÍÓÚÊÂÔ \\-]{2,}\\]|\\{\\{[^}]+\\}\\}/;\n\nconst ETAPA = 'radar';\nconst sup = parseJSON($json.output);\nconst dados = $('Dados da etapa').first().json;\nconst pos = $('Conferência pós-agente').first().json;\nconst verificacoes = Object.assign({}, dados.verificacoes || {}, pos.verificacoes || {});\nconst falhas = Object.entries(verificacoes).filter(([k, v]) => v !== true).map(([k]) => k);\nconst aprovadoAgente = pos.saida && pos.saida.aprovado === false ? false : true; // o Revisor tem voto próprio\nconst aprovado = sup.aprovado === true && falhas.length === 0 && aprovadoAgente;\nreturn [{ json: {\n  etapa: ETAPA, agente: 'Radar',\n  aprovado, seguir: aprovado, pulada: false, bloqueado: false,\n  falhas_automaticas: falhas, verificacoes, avisos: Object.assign({}, dados.avisos || {}, pos.avisos || {}),\n  briefing_grok: $('Grok · briefing').first().json.output,\n  saida: pos.saida, saida_hash: hashTexto(JSON.stringify(pos.saida || {})), supervisor: sup, em: new Date().toISOString()\n} }];"
+        "jsCode": "function parseJSON(s) {\n  if (s && typeof s === 'object') return s;\n  if (typeof s !== 'string') return { erro_parse: true, bruto: s };\n  let t = s.trim().replace(/^```(?:json)?\\s*/i, '').replace(/```\\s*$/, '');\n  const a = t.indexOf('{'), b = t.lastIndexOf('}');\n  if (a >= 0 && b > a) t = t.slice(a, b + 1);\n  try { return JSON.parse(t); } catch (e) { return { erro_parse: true, bruto: s.slice(0, 4000) }; }\n}\nfunction textoDoHtml(html) {\n  return String(html || '')\n    .replace(/<script[\\s\\S]*?<\\/script>/gi, ' ')\n    .replace(/<style[\\s\\S]*?<\\/style>/gi, ' ')\n    .replace(/<br\\s*\\/?>/gi, '\\n').replace(/<\\/(p|h\\d|li|div|section)>/gi, '\\n')\n    .replace(/<[^>]+>/g, ' ').replace(/&nbsp;/g, ' ').replace(/&amp;/g, '&')\n    .replace(/[ \\t]+/g, ' ').replace(/\\n\\s*\\n+/g, '\\n').trim();\n}\n// \"de € 29,90 por\", \"de 29,90 € por\" (formato de Portugal) e \"de 29,90 por\"\nconst PRECO_RISCADO = /(<s>|<del>|line-through|\\bde\\s*:?\\s*(R\\$|€|EUR|US\\$|\\$)\\s?\\d[\\d.,]*\\s*(por|para|apenas|só)\\b|\\bde\\s*:?\\s*\\d+[.,]\\d{2}\\s*(€|EUR|euros?|R\\$|reais)?\\s*(por|para|apenas|só)\\b)/i;\nfunction hashTexto(t) {\n  // FNV-1a 32 bits: identifica a versão de uma entrega (ex.: a copy aprovada)\n  let h = 0x811c9dc5; const s = String(t);\n  for (let i = 0; i < s.length; i++) { h ^= s.charCodeAt(i); h = Math.imul(h, 0x01000193) >>> 0; }\n  return 'v' + h.toString(16).padStart(8, '0');\n}\n// Ampliada com os casos do G-06 (H-20261127-grok-05): \"Perca 10 kg\", \"perda de 10 kg\", \"Elimine 5 quilos\", \"Cure\", \"Só hoje\", \"Últimas 10 vagas\", \"antes/depois\"\nconst CLAIMS_SAUDE = /(antes\\s*(e|\\/)\\s*depois|\\b(perd(a|e|er)|perca|elimin(e|a|ar)|emagre[cç](a|e|er))\\s+(de\\s+)?(até\\s+)?\\d+([.,]\\d+)?\\s*(kg|quilos)|\\bemagre[cç]a\\s+\\d|\\bcur(a|ar|ado|ada|e|em)\\b|resultado\\s+garantido|últimas\\s+(\\d+\\s+)?vagas|\\bsó\\s+hoje\\b)/i;\n// Marcadores que não podem sobrar na página publicada\nconst MARCADOR_PENDENTE = /\\[[A-ZÇÃÕÁÉÍÓÚÊÂÔ][A-ZÇÃÕÁÉÍÓÚÊÂÔ \\-]{2,}\\]|\\{\\{[^}]+\\}\\}/;\n\nconst ETAPA = 'radar';\nconst sup = parseJSON($json.output);\nconst dados = $('Dados da etapa').first().json;\nconst pos = $('Conferência pós-agente').first().json;\nconst verificacoes = Object.assign({}, dados.verificacoes || {}, pos.verificacoes || {});\nconst falhas = Object.entries(verificacoes).filter(([k, v]) => v !== true).map(([k]) => k);\nconst aprovadoAgente = pos.saida && pos.saida.aprovado === false ? false : true; // o Revisor tem voto próprio\nconst aprovado = sup.aprovado === true && falhas.length === 0 && aprovadoAgente;\nreturn [{ json: {\n  etapa: ETAPA, agente: 'Radar',\n  aprovado, seguir: aprovado, pulada: false, bloqueado: false,\n  falhas_automaticas: falhas, verificacoes, avisos: Object.assign({}, dados.avisos || {}, pos.avisos || {}),\n  briefing_muse: $('Muse · briefing').first().json.output,\n  saida: pos.saida, saida_hash: hashTexto(JSON.stringify(pos.saida || {})), supervisor: sup, em: new Date().toISOString()\n} }];"
       }
     },
     {
-      "id": "880b1264-b83d-4e18-a055-1e85bf322590",
+      "id": "b283b8de-1805-4b66-b123-59ee70176f82",
       "name": "Falha do modelo",
       "type": "n8n-nodes-base.code",
       "typeVersion": 2,
@@ -314,7 +322,7 @@
         600
       ],
       "parameters": {
-        "jsCode": "const ETAPA = 'radar';\nconst e = $json.error || {};\nconst msg = String((e && (e.message || e.description)) || (typeof e === 'string' ? e : '') || 'erro desconhecido').slice(0, 500);\nreturn [{ json: {\n  etapa: ETAPA, agente: 'Radar',\n  aprovado: false, seguir: false, pulada: false, bloqueado: false,\n  motivo: 'falha do modelo (Grok/xAI) depois de 3 tentativas: ' + msg,\n  falhas_automaticas: ['modelo_respondeu'], verificacoes: { modelo_respondeu: false },\n  em: new Date().toISOString()\n} }];"
+        "jsCode": "const ETAPA = 'radar';\nconst e = $json.error || {};\nconst msg = String((e && (e.message || e.description)) || (typeof e === 'string' ? e : '') || 'erro desconhecido').slice(0, 500);\nreturn [{ json: {\n  etapa: ETAPA, agente: 'Radar',\n  aprovado: false, seguir: false, pulada: false, bloqueado: false,\n  motivo: 'falha do modelo (Muse/Meta) depois de 3 tentativas: ' + msg,\n  falhas_automaticas: ['modelo_respondeu'], verificacoes: { modelo_respondeu: false },\n  em: new Date().toISOString()\n} }];"
       }
     }
   ],
@@ -385,14 +393,14 @@
       "main": [
         [
           {
-            "node": "Grok · briefing",
+            "node": "Muse · briefing",
             "type": "main",
             "index": 0
           }
         ]
       ]
     },
-    "Grok · briefing": {
+    "Muse · briefing": {
       "main": [
         [
           {
@@ -410,11 +418,11 @@
         ]
       ]
     },
-    "Grok (xAI)": {
+    "Muse (modelo)": {
       "ai_languageModel": [
         [
           {
-            "node": "Grok · briefing",
+            "node": "Muse · briefing",
             "type": "ai_languageModel",
             "index": 0
           },
@@ -444,11 +452,11 @@
         ]
       ]
     },
-    "Grok (xAI) supervisor": {
+    "Muse (modelo) supervisor": {
       "ai_languageModel": [
         [
           {
-            "node": "Grok · supervisão",
+            "node": "Muse · supervisão",
             "type": "ai_languageModel",
             "index": 0
           }
@@ -459,14 +467,14 @@
       "main": [
         [
           {
-            "node": "Grok · supervisão",
+            "node": "Muse · supervisão",
             "type": "main",
             "index": 0
           }
         ]
       ]
     },
-    "Grok · supervisão": {
+    "Muse · supervisão": {
       "main": [
         [
           {
@@ -489,6 +497,6 @@
     "executionOrder": "v1",
     "saveManualExecutions": true,
     "callerPolicy": "workflowsFromSameOwner",
-    "errorWorkflow": "rUNQVY24WtvxDK5l"
+    "errorWorkflow": "ID_erros"
   }
 }

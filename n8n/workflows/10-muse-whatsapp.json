@@ -1,0 +1,233 @@
+{
+  "name": "Direct Response · 10 Muse · WhatsApp",
+  "nodes": [
+    {
+      "id": "0b446bf5-16ee-41eb-a710-dfdaef528c80",
+      "name": "WhatsApp · entrada",
+      "type": "n8n-nodes-base.whatsAppTrigger",
+      "typeVersion": 1,
+      "position": [
+        0,
+        300
+      ],
+      "parameters": {
+        "updates": [
+          "messages"
+        ]
+      },
+      "webhookId": "2bf94ee6-de22-4214-bee7-e25c430e6b45",
+      "credentials": {
+        "whatsAppTriggerApi": {
+          "id": "PREENCHER",
+          "name": "DR · WhatsApp (gatilho)"
+        }
+      }
+    },
+    {
+      "id": "cf65f595-eaa9-4664-a2e9-e8a09d681565",
+      "name": "⚙️ Muse",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        220,
+        300
+      ],
+      "parameters": {
+        "jsCode": "// ⚙️ CONFIGURAÇÃO DA MUSE — números e donos. Os números ficam só aqui no n8n (nunca no Git).\nconst muse_cfg = {\n  // Quem conversa com a Muse. Formato: só dígitos, com 55 e DDD (ex.: '5571999999999').\n  pessoas: [\n    { nome: 'Italo', telefone: 'COLE_AQUI_O_WHATSAPP_DO_ITALO' },\n    { nome: 'Arthur', telefone: 'COLE_AQUI_O_WHATSAPP_DO_ARTHUR' }\n  ],\n  // Dono de cada etapa (decisão do Italo em 08/12/2026, H-20261208-italo-01). O Revisor é automático.\n  donos: { radar: 'Arthur', headline: 'Italo', construtor: 'Italo', funil: 'Arthur', claquete: 'Italo', revisor: null, trafego: 'Arthur' },\n  // Projetos que a Muse atende. Cada um tem a pasta <pasta_base>\\<slug> com config.json (modelo: nó ⚙️ Configuração do 00 Coordenador).\n  projetos: [{ slug: 'pilates50-pt', nome: 'Pilates 50+' }],\n  pasta_base: 'C:\\\\Users\\\\italo\\\\Downloads\\\\claude\\\\canal-dark-n8n\\\\data\\\\direct-response',\n  // WhatsApp Cloud API: id do número da Muse (WhatsApp Manager > Telefones) e modelo para reabrir a conversa depois de 24 h\n  phone_number_id: 'COLE_AQUI_O_PHONE_NUMBER_ID',\n  graph_version: 'v26.0',\n  modelo_reabrir: 'muse_etapa_pronta',\n  modelo_idioma: 'pt_BR'\n};\nconst arquivo_conversas = String(muse_cfg.pasta_base).replace(/[\\\\/]+$/, '') + '\\\\muse-conversas.json';\nreturn [{ json: { muse_cfg, mensagem: $('WhatsApp · entrada').first().json, arquivo_conversas } }];"
+      }
+    },
+    {
+      "id": "f5f2b636-bbec-426f-bee5-6f1c1cc7cd12",
+      "name": "Conversas · ler",
+      "type": "n8n-nodes-base.readWriteFile",
+      "typeVersion": 1,
+      "position": [
+        440,
+        300
+      ],
+      "parameters": {
+        "operation": "read",
+        "fileSelector": "={{ $('⚙️ Muse').first().json.arquivo_conversas }}",
+        "options": {}
+      },
+      "onError": "continueRegularOutput",
+      "alwaysOutputData": true
+    },
+    {
+      "id": "3b8f73aa-0b48-43f0-8c8e-9270e1346ae6",
+      "name": "Conversas · extrair",
+      "type": "n8n-nodes-base.extractFromFile",
+      "typeVersion": 1,
+      "position": [
+        660,
+        300
+      ],
+      "parameters": {
+        "operation": "fromJson",
+        "binaryPropertyName": "data",
+        "options": {}
+      },
+      "onError": "continueRegularOutput",
+      "alwaysOutputData": true
+    },
+    {
+      "id": "2575eab5-d01e-4d02-a1d4-d7f821d900f1",
+      "name": "Rotear",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        880,
+        300
+      ],
+      "parameters": {
+        "jsCode": "function parseJSON(s) {\n  if (s && typeof s === 'object') return s;\n  if (typeof s !== 'string') return { erro_parse: true, bruto: s };\n  let t = s.trim().replace(/^```(?:json)?\\s*/i, '').replace(/```\\s*$/, '');\n  const a = t.indexOf('{'), b = t.lastIndexOf('}');\n  if (a >= 0 && b > a) t = t.slice(a, b + 1);\n  try { return JSON.parse(t); } catch (e) { return { erro_parse: true, bruto: s.slice(0, 4000) }; }\n}\nfunction textoDoHtml(html) {\n  return String(html || '')\n    .replace(/<script[\\s\\S]*?<\\/script>/gi, ' ')\n    .replace(/<style[\\s\\S]*?<\\/style>/gi, ' ')\n    .replace(/<br\\s*\\/?>/gi, '\\n').replace(/<\\/(p|h\\d|li|div|section)>/gi, '\\n')\n    .replace(/<[^>]+>/g, ' ').replace(/&nbsp;/g, ' ').replace(/&amp;/g, '&')\n    .replace(/[ \\t]+/g, ' ').replace(/\\n\\s*\\n+/g, '\\n').trim();\n}\n// \"de € 29,90 por\", \"de 29,90 € por\" (formato de Portugal) e \"de 29,90 por\"\nconst PRECO_RISCADO = /(<s>|<del>|line-through|\\bde\\s*:?\\s*(R\\$|€|EUR|US\\$|\\$)\\s?\\d[\\d.,]*\\s*(por|para|apenas|só)\\b|\\bde\\s*:?\\s*\\d+[.,]\\d{2}\\s*(€|EUR|euros?|R\\$|reais)?\\s*(por|para|apenas|só)\\b)/i;\nfunction hashTexto(t) {\n  // FNV-1a 32 bits: identifica a versão de uma entrega (ex.: a copy aprovada)\n  let h = 0x811c9dc5; const s = String(t);\n  for (let i = 0; i < s.length; i++) { h ^= s.charCodeAt(i); h = Math.imul(h, 0x01000193) >>> 0; }\n  return 'v' + h.toString(16).padStart(8, '0');\n}\n// Ampliada com os casos do G-06 (H-20261127-grok-05): \"Perca 10 kg\", \"perda de 10 kg\", \"Elimine 5 quilos\", \"Cure\", \"Só hoje\", \"Últimas 10 vagas\", \"antes/depois\"\nconst CLAIMS_SAUDE = /(antes\\s*(e|\\/)\\s*depois|\\b(perd(a|e|er)|perca|elimin(e|a|ar)|emagre[cç](a|e|er))\\s+(de\\s+)?(até\\s+)?\\d+([.,]\\d+)?\\s*(kg|quilos)|\\bemagre[cç]a\\s+\\d|\\bcur(a|ar|ado|ada|e|em)\\b|resultado\\s+garantido|últimas\\s+(\\d+\\s+)?vagas|\\bsó\\s+hoje\\b)/i;\n// Marcadores que não podem sobrar na página publicada\nconst MARCADOR_PENDENTE = /\\[[A-ZÇÃÕÁÉÍÓÚÊÂÔ][A-ZÇÃÕÁÉÍÓÚÊÂÔ \\-]{2,}\\]|\\{\\{[^}]+\\}\\}/;\n\nconst ETAPAS = ['radar', 'headline', 'construtor', 'funil', 'claquete', 'revisor', 'trafego'];\nconst NOMES = { radar: 'Radar', headline: 'Headline Killer', construtor: 'Construtor', funil: 'Funil', claquete: 'Claquete', revisor: 'Revisor', trafego: 'Tráfego' };\nconst NUM = { radar: 1, headline: 2, construtor: 3, funil: 4, claquete: 5, revisor: 6, trafego: 7 };\n// Funil e Claquete rodam em paralelo depois do Construtor; o Revisor espera os dois\nconst DEPENDE = { radar: [], headline: ['radar'], construtor: ['headline'], funil: ['construtor'], claquete: ['construtor'], revisor: ['funil', 'claquete'], trafego: ['revisor'] };\nconst O_QUE_FAZ = {\n  radar: 'busca a concorrência no país de destino e organiza as ofertas candidatas do Brasil',\n  headline: 'escreve headlines, roteiros e briefings de imagem a partir da página original',\n  construtor: 'monta a página de vendas com pixel e UTM e publica',\n  funil: 'confere produto, oferta e preço na Hotmart e coloca o link do checkout nos botões',\n  claquete: 'gera as imagens dos anúncios (Muse Image) e roteiriza os vídeos',\n  revisor: 'confere página, checkout, pixel e criativos; só passa com 100% do checklist',\n  trafego: 'monta campanha, conjuntos e anúncios na Meta, sempre PAUSADOS'\n};\nconst RODANDO_MAX_MS = 30 * 60 * 1000;\nfunction soDigitos(t) { return String(t || '').replace(/\\D/g, ''); }\n// No Brasil o WhatsApp às vezes manda o número sem o 9 depois do DDD\nfunction mesmoNumero(a, b) {\n  a = soDigitos(a); b = soDigitos(b);\n  if (!a || !b) return false;\n  if (a === b) return true;\n  const sem9 = x => x.length === 13 && x.startsWith('55') && x[4] === '9' ? x.slice(0, 4) + x.slice(5) : x;\n  return sem9(a) === sem9(b);\n}\nfunction pessoaPorNumero(mc, tel) { return (mc.pessoas || []).find(p => mesmoNumero(p.telefone, tel)) || null; }\nfunction pessoaPorNome(mc, nome) { return (mc.pessoas || []).find(p => p.nome === nome) || null; }\nfunction donoDe(mc, e) { return (mc.donos || {})[e] || null; }\nfunction aprovouEntrega(muse, e, versao) { return (muse.aprovacoes || []).some(a => a.etapa === e && a.fase === 'entrega' && a.versao === versao); }\nfunction concluida(estado, muse, e) {\n  const s = estado[e];\n  if (!s || !s.saida_hash) return false;\n  if (e === 'revisor' && s.aprovado !== true) return false;\n  return aprovouEntrega(muse, e, s.saida_hash);\n}\nfunction rodandoAgora(muse, e, agora) { const r = (muse.rodando || {})[e]; return !!r && (Date.parse(agora) - Date.parse(r)) < RODANDO_MAX_MS; }\nfunction liberadas(estado, muse, agora) {\n  return ETAPAS.filter(e => !concluida(estado, muse, e) && !(muse.pendentes || {})[e] && !rodandoAgora(muse, e, agora) && DEPENDE[e].every(d => concluida(estado, muse, d)));\n}\nfunction titulo(ctx, e) { return '[' + (ctx.nomeProjeto || ctx.slug) + '] Etapa ' + NUM[e] + ' · ' + NOMES[e]; }\nfunction botoes(slug, e, fase, versao) {\n  const base = '|' + slug + '|' + e + '|' + fase + '|' + versao;\n  return [{ id: 'ap' + base, title: 'Aprovar' }, { id: 'aj' + base, title: 'Ajustar' }, { id: 'pa' + base, title: 'Pausar' }];\n}\nfunction aviso(ctx, para, texto) { if (para) ctx.acoes.push({ para, projeto: ctx.slug, modo: 'literal', texto_base: texto, botoes: [] }); }\nfunction avisoTodos(ctx, texto) { for (const p of (ctx.mc.pessoas || [])) aviso(ctx, p, texto); }\nfunction resumoEntrega(s) { return JSON.stringify((s && s.saida) || {}).slice(0, 6000); }\nfunction msgBriefing(ctx, e, versao) {\n  const { config, estado } = ctx;\n  const dono = pessoaPorNome(ctx.mc, donoDe(ctx.mc, e));\n  const linhas = [titulo(ctx, e) + ' está pronta para começar.', 'O que ela faz: ' + O_QUE_FAZ[e] + '.'];\n  if (e === 'funil') linhas.push('Preço aprovado: ' + (String(config.preco_aprovado || '').trim() || 'FALTA. Toque em Ajustar e escreva \"preço: 14,90 €\".'));\n  if (e === 'radar') linhas.push('Termos de busca: ' + ((config.termos_busca || []).join(', ') || 'nenhum') + '. País: ' + (config.nome_pais || config.pais_destino || '?') + '.');\n  const instr = (config.instrucoes_do_dono || {})[e];\n  if (instr) linhas.push('Seus ajustes: ' + instr);\n  linhas.push('Aprovar = rodar agora. Ajustar = me dizer o que mudar antes.');\n  const anteriores = {};\n  for (const d of DEPENDE[e]) if (estado[d]) anteriores[d] = resumoEntrega(estado[d]).slice(0, 2500);\n  return { para: dono, projeto: ctx.slug, etapa: e, modo: 'briefing', versao, texto_base: linhas.join('\\n'),\n    contexto: { etapa: NOMES[e], o_que_faz: O_QUE_FAZ[e], instrucoes_do_dono: instr || '', entregas_anteriores: anteriores },\n    botoes: botoes(ctx.slug, e, 'briefing', versao) };\n}\nfunction msgEntrega(ctx, e, versao) {\n  const s = ctx.estado[e] || {};\n  const dono = pessoaPorNome(ctx.mc, donoDe(ctx.mc, e));\n  const linhas = [titulo(ctx, e) + ' terminou e passou nas verificações.'];\n  if (e === 'headline') linhas.push('Ao aprovar, esta versão vira a copy aprovada (Construtor e Claquete só usam ela).');\n  if (e === 'claquete') linhas.push('Imagens em: ' + ((s.saida && s.saida.pasta) || 'pasta do projeto') + '. Ao aprovar, só estas imagens vão para os anúncios.');\n  if (e === 'trafego') linhas.push('Campanha, conjuntos e anúncios foram criados PAUSADOS. Nada foi ativado: quem ativa é você, no Gerenciador de Anúncios.');\n  linhas.push('Aprovar = seguir. Ajustar = refazer com uma instrução sua.');\n  return { para: dono, projeto: ctx.slug, etapa: e, modo: 'entrega', versao, texto_base: linhas.join('\\n'),\n    contexto: { etapa: NOMES[e], entrega: resumoEntrega(s), verificacoes: s.verificacoes || {}, avisos: s.avisos || {} },\n    botoes: botoes(ctx.slug, e, 'entrega', versao) };\n}\n// Abre as etapas liberadas: o Revisor roda sozinho; as outras mandam o briefing ao dono\nfunction avancar(ctx) {\n  if (ctx.muse.pausado) return;\n  for (const e of liberadas(ctx.estado, ctx.muse, ctx.agora)) {\n    if (e === 'revisor') { if (!ctx.rodar) ctx.rodar = 'revisor'; continue; }\n    const v = hashTexto(e + '|briefing|' + ctx.agora);\n    ctx.muse.pendentes[e] = { fase: 'briefing', versao: v, dono: donoDe(ctx.mc, e), desde: ctx.agora };\n    ctx.acoes.push(msgBriefing(ctx, e, v));\n  }\n}\nfunction reenviarPendentes(ctx, soDe) {\n  for (const [e, p] of Object.entries(ctx.muse.pendentes || {})) {\n    if (soDe && p.dono !== soDe) continue;\n    ctx.acoes.push(p.fase === 'entrega' ? msgEntrega(ctx, e, p.versao) : msgBriefing(ctx, e, p.versao));\n  }\n}\nfunction statusTexto(ctx) {\n  const l = ['Projeto ' + (ctx.nomeProjeto || ctx.slug) + (ctx.muse.pausado ? ' (PAUSADO)' : '') + ':'];\n  for (const e of ETAPAS) {\n    const p = (ctx.muse.pendentes || {})[e];\n    const st = concluida(ctx.estado, ctx.muse, e) ? 'concluída' : p ? 'esperando ' + (p.dono || 'aprovação') + ' (' + (p.fase === 'entrega' ? 'entrega' : 'briefing') + ')' : rodandoAgora(ctx.muse, e, ctx.agora) ? 'rodando' : 'não começou';\n    l.push(NUM[e] + '. ' + NOMES[e] + ' (' + (donoDe(ctx.mc, e) || 'automático') + '): ' + st);\n  }\n  return l.join('\\n');\n}\nfunction rodarEtapa(ctx, e) {\n  ctx.rodar = e;\n  ctx.muse.rodando = Object.assign({}, ctx.muse.rodando || {}, { [e]: ctx.agora });\n}\n\nconst { muse_cfg: mc, mensagem } = $('⚙️ Muse').first().json;\nlet conversas = {};\ntry { const d = $('Conversas · extrair').first().json; conversas = d && d.data && typeof d.data === 'object' && !Array.isArray(d.data) ? d.data : {}; } catch (e) { conversas = {}; }\nconst j = mensagem || {};\nconst v = Array.isArray(j.messages) ? j : (j.entry && j.entry[0] && j.entry[0].changes && j.entry[0].changes[0] && j.entry[0].changes[0].value) || (j.value || j);\nconst m = Array.isArray(v.messages) ? v.messages[0] : null;\nif (!m) return [{ json: { ignorar: true, motivo: 'sem mensagem (status de entrega ou outro evento)' } }];\nconst pessoa = pessoaPorNumero(mc, m.from);\n// Número fora da lista: a Muse não responde nem aprova nada\nif (!pessoa) return [{ json: { ignorar: true, motivo: 'número não cadastrado' } }];\nconst slugs = (mc.projetos || []).map(p => p.slug);\nconst padrao = slugs.length === 1 ? slugs[0] : null;\nconst evento = { pessoa: { nome: pessoa.nome, telefone: m.from }, recebido_em: new Date().toISOString() };\nconst saida = (projeto, extra) => [{ json: { ignorar: false, muse_cfg: mc, projeto, evento: Object.assign(evento, extra) } }];\n// Botões (Aprovar / Ajustar / Pausar)\nconst idBotao = m.type === 'interactive' && m.interactive && m.interactive.button_reply ? m.interactive.button_reply.id : m.type === 'button' && m.button ? (m.button.payload || '') : '';\nif (idBotao) {\n  const [acao, projeto, etapa, fase, versao] = String(idBotao).split('|');\n  const tipo = { ap: 'aprovar', aj: 'ajustar', pa: 'pausar', pendentes: 'pendentes' }[acao];\n  if (!tipo || !slugs.includes(projeto)) return saida(padrao, { tipo: 'ajuda' });\n  return saida(projeto, { tipo, etapa, fase, versao });\n}\nconst texto = String((m.text && m.text.body) || '').trim();\n// Alguém que tocou em Ajustar: o próximo texto é o ajuste\nconst chave = Object.keys(conversas).find(k => mesmoNumero(k, m.from));\nconst conv = chave ? conversas[chave] : null;\nconst cmd = texto.toLowerCase().split(/\\s+/);\nconst COMANDOS = ['iniciar', 'status', 'pendentes', 'pausar', 'retomar', 'revisar', 'ajuda'];\nif (conv && !COMANDOS.includes(cmd[0])) return saida(conv.projeto, { tipo: 'ajuste', etapa: conv.etapa, fase: conv.fase, versao: conv.versao, texto });\nif (COMANDOS.includes(cmd[0])) {\n  const projeto = cmd[1] && slugs.includes(cmd[1]) ? cmd[1] : padrao;\n  if (!projeto) return saida(null, { tipo: 'ajuda', texto });\n  return saida(projeto, { tipo: cmd[0], texto });\n}\nreturn saida(padrao, { tipo: 'ajuda', texto });"
+      }
+    },
+    {
+      "id": "3ab412a7-26ed-45fe-a7c6-24216d984e4b",
+      "name": "Para a Muse?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        1100,
+        300
+      ],
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "loose",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "f839651e-0520-43bf-9569-884f845a323f",
+              "leftValue": "={{ $json.ignorar !== true }}",
+              "rightValue": "",
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "looseTypeValidation": true,
+        "options": {}
+      }
+    },
+    {
+      "id": "07fc2cd4-3929-4f44-8550-7eb932fd0408",
+      "name": "Muse · motor",
+      "type": "n8n-nodes-base.executeWorkflow",
+      "typeVersion": 1.2,
+      "position": [
+        1320,
+        300
+      ],
+      "parameters": {
+        "source": "database",
+        "workflowId": {
+          "__rl": true,
+          "value": "ID_muse_motor",
+          "mode": "id"
+        },
+        "options": {
+          "waitForSubWorkflow": true
+        }
+      }
+    },
+    {
+      "id": "3767c2fa-707f-4449-a220-5afad670fa08",
+      "name": "Como ligar",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        -40,
+        -60
+      ],
+      "parameters": {
+        "content": "## 10 Muse · WhatsApp\n1. Preencha **⚙️ Muse**: os WhatsApp do Italo e do Arthur, o `phone_number_id` do número da Muse e os projetos.\n2. Credenciais **DR · WhatsApp (gatilho)** (App ID e App Secret) e **DR · WhatsApp (envio)** (token).\n3. O n8n precisa de endereço público com HTTPS (variável `WEBHOOK_URL`; ex.: Cloudflare Tunnel).\n4. Ative este workflow: o n8n registra o webhook na Meta.\n\nMande \"iniciar\" para a Muse no WhatsApp para começar um projeto.",
+        "width": 560,
+        "height": 280,
+        "color": 4
+      }
+    }
+  ],
+  "connections": {
+    "Conversas · ler": {
+      "main": [
+        [
+          {
+            "node": "Conversas · extrair",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "WhatsApp · entrada": {
+      "main": [
+        [
+          {
+            "node": "⚙️ Muse",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "⚙️ Muse": {
+      "main": [
+        [
+          {
+            "node": "Conversas · ler",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Conversas · extrair": {
+      "main": [
+        [
+          {
+            "node": "Rotear",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Rotear": {
+      "main": [
+        [
+          {
+            "node": "Para a Muse?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Para a Muse?": {
+      "main": [
+        [
+          {
+            "node": "Muse · motor",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "settings": {
+    "executionOrder": "v1",
+    "saveManualExecutions": true,
+    "callerPolicy": "workflowsFromSameOwner",
+    "errorWorkflow": "ID_erros"
+  }
+}
